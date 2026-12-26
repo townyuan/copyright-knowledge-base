@@ -277,7 +277,7 @@ function source51(id){
  return '<a class="src51" target="_blank" rel="noopener noreferrer" title="'+d.u+'" href="'+d.u+'">'+label+' ↗</a>'
 }
 function links51(){
- for(let item of document.querySelectorAll('main:not(.reading) #list .hit[data-k],.text [data-k],#grid [data-pick]')){
+ for(let item of document.querySelectorAll('.text [data-k],#grid [data-pick]')){
  let id=item.dataset.k||item.dataset.pick;if(!D[id]||item.nextElementSibling?.classList.contains('src51'))continue
  item.insertAdjacentHTML('afterend',source51(id))
  }
