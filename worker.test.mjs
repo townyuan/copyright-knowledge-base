@@ -132,6 +132,32 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  assert.equal((await request(cookie,confirm)).status,409)
  const restore=(pin)=>request(gateKey,{action:'restore',pin})
  assert.equal((await restore(codes[0])).status,403)
+ const direct=(key,pin,name='驗證手機')=>request(key,{action:'direct',pin,name})
+ assert.equal((await direct(gateKey,codes[1])).status,403)
+ assert.equal((await direct(gateKey,confirm.pin)).status,403)
+ time+=60000
+ const freshPin=totp(start.secret)
+ assert.equal((await direct(gateKey,freshPin,'<script>')).status,403)
+ assert.equal((await request(gateKey,{action:'direct',name:'foreign',pin:freshPin},'https://example.com')).status,403)
+ const login=await direct(gateKey,freshPin)
+ assert.equal(login.status,200)
+ const phone=login.headers.get('set-cookie').split(';')[0]
+ assert.notEqual(phone,gateKey)
+ assert.equal((await request(phone)).status,200)
+ assert.equal((await request(cookie)).status,200)
+ assert.equal((await direct(gateKey,freshPin)).status,403)
+ const phoneRow=(await DB.batch([DB.prepare("SELECT expires FROM devices10 WHERE name='驗證手機'")]))[0].results[0]
+ assert.equal(phoneRow.expires,time+30*86400000)
+ const candidate=await issue()
+ time+=60000
+ const race12=await Promise.all([direct(gateKey,totp(start.secret),'其他裝置'),approve(candidate,'配對平板')])
+ assert.deepEqual(race12.map(r=>r.status).sort(),[200,409])
+ time+=60000
+ assert.equal((await direct(gateKey,totp(start.secret))).status,409)
+ assert.equal((await request(phone,{action:'logout'})).status,200)
+ const third=race12[0].ok?race12[0].headers.get('set-cookie').split(';')[0]:candidate.key
+ assert.equal((await request(third,{action:'logout'})).status,200)
+ assert.ok((await (await request(cookie)).text()).includes('剩 10 組備用碼'))
  const config=(await DB.batch([DB.prepare('SELECT config FROM auth11')]))[0].results[0].config
  assert.ok(!config.includes(start.secret)&&!config.includes(codes[0].replaceAll('-','')))
  assert.equal((await request(cookie,{action:'logout'})).status,200)
