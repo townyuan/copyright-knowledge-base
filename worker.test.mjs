@@ -1,3 +1,4 @@
+import {createHmac} from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker from './worker.mjs'
@@ -107,6 +108,59 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  assert.equal((await request(c.key)).status,403)
  assert.equal((await request(cookie)).status,200)
  assert.equal((await approve(late,'逾時')).status,409)
+ // Verify OTPs using an independent Node HMAC implementation.
+ const kv=new Map()
+ env.SESSIONS={put:async(id,x)=>kv.set(id,x),get:async id=>kv.get(id)}
+ const totp=s=>{
+  let bits=Array.from(s,c=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5,'0')).join('')
+  const key=Buffer.from(bits.match(/.{8}/g).map(x=>parseInt(x,2)))
+  const step=Buffer.alloc(8)
+  step.writeBigUInt64BE(BigInt(Math.floor(time/30000)))
+  const mac=createHmac('sha1',key).update(step).digest()
+  return ((mac.readUInt32BE(mac[19]&15)&0x7fffffff)%1000000).toString().padStart(6,'0')
+ }
+ const gateKey=(await request()).headers.get('set-cookie').split(';')[0]
+ assert.equal((await request(gateKey,{action:'beginSeed'})).status,403)
+ const start=await (await request(cookie,{action:'beginSeed'})).json()
+ assert.equal(start.secret.length,32)
+ const confirm={action:'confirmSeed',ticket:start.ticket,pin:totp(start.secret)}
+ assert.equal((await request(gateKey,confirm)).status,403)
+ const result=await request(cookie,confirm)
+ assert.equal(result.status,200)
+ const codes=(await result.json()).codes
+ assert.equal(new Set(codes).size,10)
+ assert.equal((await request(cookie,confirm)).status,409)
+ const restore=(pin)=>request(gateKey,{action:'restore',pin})
+ assert.equal((await restore(codes[0])).status,403)
+ const config=(await DB.batch([DB.prepare('SELECT config FROM auth11')]))[0].results[0].config
+ assert.ok(!config.includes(start.secret)&&!config.includes(codes[0].replaceAll('-','')))
  assert.equal((await request(cookie,{action:'logout'})).status,200)
  assert.equal((await request(cookie)).status,403)
+ assert.equal((await restore(confirm.pin)).status,403)
+ time+=90000
+ const pin=totp(start.secret)
+ const session=await restore(pin)
+ assert.equal(session.status,200)
+ const restored=session.headers.get('set-cookie').split(';')[0]
+ assert.equal((await request(restored)).status,200)
+ assert.equal((await request(restored,{action:'logout'})).status,200)
+ assert.equal((await restore(pin)).status,403)
+ const pair=await Promise.all([restore(codes[0]),restore(codes[0])])
+ assert.deepEqual(pair.map(r=>r.status).sort(),[200,403])
+ const restored2=pair.find(r=>r.ok).headers.get('set-cookie').split(';')[0]
+ assert.ok((await (await request(restored2)).text()).includes('剩 9 組備用碼'))
+ time+=31*86400000
+ assert.equal((await request(restored2)).status,403)
+ assert.equal((await restore(codes[0])).status,403)
+ for(let i=0;i<8;i++)assert.equal((await restore('bad')).status,403)
+ assert.equal((await restore('bad')).status,429)
+ const final=await restore(codes[1])
+ assert.equal(final.status,200)
+ const device=final.headers.get('set-cookie').split(';')[0]
+ assert.equal((await request(device,{action:'beginSeed',pin:'bad'})).status,403)
+ const replacement=await (await request(device,{action:'beginSeed',pin:codes[2]})).json()
+ assert.equal((await request(device,{action:'confirmSeed',ticket:replacement.ticket,pin:totp(replacement.secret)})).status,200)
+ time+=31*86400000
+ assert.equal((await restore(codes[3])).status,403)
+ assert.equal((await restore(totp(replacement.secret))).status,200)
 })
