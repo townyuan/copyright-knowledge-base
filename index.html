@@ -1,0 +1,310 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 著作權知識庫</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1a304b;font:16px/1.65 system-ui,"PingFang TC",sans-serif;--blue:#235ba5;--line:#dbe3ed;--light:#edf4ff}button,input,select{color:inherit;font:inherit}button,select{cursor:pointer}button{border:none;background:none;padding:8px 12px;border-radius:8px}button:hover{background:#f0f5fc;color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #85b1e9}a,.link{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.row,header,nav,form,.chips,.ref,.bar{display:flex;align-items:center;gap:10px}.bar{justify-content:space-between}.grow{flex:1;min-width:0}header{background:white;border-bottom:1px solid var(--line);height:76px;padding:0 max(4vw,(100vw - 1500px)/2);gap:14px}h1{font-size:22px;letter-spacing:.03em;margin:0}svg{flex:none}nav{height:100%;gap:14px}nav button{height:100%;border-radius:0;border-bottom:3px solid transparent;font-weight:600}nav .on{border-color:var(--blue);color:var(--blue)}small,.meta{font-size:14px;color:#5a6e85}.tag{font-size:13px;background:#edf2f7;padding:3px 9px;border-radius:5px;white-space:nowrap;color:#425979}main{width:min(92%,1500px);margin:auto;height:calc(100dvh - 76px);display:flex;flex-direction:column;padding:22px 0 16px}form{margin-bottom:15px;gap:12px}.field{background:white;border:1px solid #bacadb;display:flex;align-items:center;border-radius:10px;height:50px;padding-left:16px;gap:8px;flex:1;min-width:0}input{border:0;width:100%;min-width:0;padding:6px;background:transparent}input:focus{outline:none!important}.field:focus-within{box-shadow:0 0 0 2px #85b1e9}.primary{background:var(--blue);color:#fff;padding:0 25px;height:50px;font-weight:600}.primary:hover{background:#17417a;color:white}.chips{overflow:auto;scrollbar-width:none;padding-bottom:18px;gap:8px}.chips button,select,.outline{border:1px solid #cfdbe8;background:white;font-size:15px;padding:7px 15px;white-space:nowrap;border-radius:24px}.chips .on,.switch .on{background:#203e65;color:white;border-color:#203e65}.panes{min-height:0;flex:1;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 20px #263d6207;display:grid;grid-template-columns:46% 54%;overflow:hidden}.reading .panes{grid-template-columns:31% 69%}aside,article{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#bfcdde transparent;overscroll-behavior:contain}aside{border-right:1px solid var(--line)}.sticky{position:sticky;top:0;background:white;z-index:1;padding:18px 24px;border-bottom:1px solid var(--line)}.switch{display:flex;gap:6px}.switch button{font-size:15px;padding:6px 12px}#list{padding:14px 20px}.card{border-bottom:1px solid var(--line)}.card.open{background:#fff;border:1px solid #a3bbd9;border-radius:12px;overflow:hidden;margin:3px 0 10px}.question,.hit{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;font-weight:600;padding:17px 14px;line-height:1.6}.open .question{color:#174b8e;font-size:18px;padding-bottom:8px}.answer{padding:0 15px 14px}.answer p{margin:5px 0 16px;line-height:1.85}.ref{width:100%;text-align:left;font-size:15px;border-top:1px solid #e7edf5;border-radius:0;padding:11px 8px;gap:8px}.ref.on,.hit.on{background:var(--light);box-shadow:inset 3px 0 var(--blue);color:#164f96;font-weight:600;border-radius:5px}.ref.on .tag{background:white;color:var(--blue)}.ref .grow{overflow-wrap:anywhere}.hit{display:block;border-bottom:1px solid var(--line);padding:12px;font-size:15px}.hit small{display:block;font-weight:400;overflow-wrap:anywhere}.text{padding:24px 30px 70px;overflow-wrap:anywhere}.text h2{font-size:23px;line-height:1.55;margin:8px 0 15px}.text p,.text li{line-height:1.95;margin:12px 0}.text section{border-bottom:1px solid var(--line);padding:18px 0}.text section:first-child{padding-top:0}.text section.current h2{color:#184f95}.notice{background:#fff7e9;color:#825215;border-radius:7px;padding:9px 12px;font-size:14px;margin:12px 0}.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:15px 0}.tabs button{border-radius:0;padding:8px 2px}.tabs .on{border-bottom:3px solid var(--blue);color:var(--blue);font-weight:bold}.foot{font-size:13px;color:#5a6e85;padding-top:10px}.mobile{display:none}mark{background:#ffe7a8;color:inherit}table{font-size:14px;border-collapse:collapse;width:100%}td,th{border:1px solid #ccd8e7;padding:6px;text-align:left}th{background:var(--light)}.reader select{width:100%;border-radius:8px}.reader .bar{margin-top:9px}.reading .chips,[hidden]{display:none!important}.reading form{margin-bottom:18px}.sub{padding-top:17px;border-top:1px solid var(--line);margin-top:22px}.sub button{margin:8px 5px 0 0;white-space:normal}.empty{padding:28px 8px}dialog{max-width:min(90vw,505px);color:inherit;border:0;border-radius:16px;padding:24px}dialog::backdrop{background:#142f4e65}
+@media(max-width:830px){header{height:60px;padding:0 12px;gap:7px}header svg{width:27px}h1{font-size:17px;letter-spacing:0}nav{gap:4px}nav button{font-size:15px;padding:0 6px}.desktop{display:none}main{width:100%;height:calc(100dvh - 60px);padding:12px 0 0}form{margin:0 12px 11px;gap:6px}.field{padding-left:9px;height:44px;gap:2px}.primary{padding:0 13px;height:44px}.chips{padding:0 12px 12px}.chips button{font-size:14px;padding:6px 12px}.panes,.reading .panes{display:flex;flex-direction:column;border-radius:0;border-width:1px 0}article,aside{flex:1}article,.detail aside,.detail form,.detail .chips,.detail .foot{display:none}.detail article{display:block}.detail{padding-top:0}.mobile{display:inline-block}.sticky{padding:12px 13px}.sticky button{padding:7px 9px}.text{padding:17px 16px 65px}.text h2{font-size:20px}#list{padding:10px}.foot{padding:6px 10px;font-size:12px}.answer{padding:0 11px 10px}.ref{font-size:14px}.bar{gap:6px;flex-wrap:wrap}.question{padding:15px 10px}.text .row{flex-wrap:wrap}.switch button{font-size:14px}.text table{font-size:13px}.text td{padding:3px}.text th{padding:3px}}
+ .reason{display:block;width:fit-content;font-size:12px;font-weight:500;margin:0 0 5px;padding:2px 8px;background:#ecf2fa;color:#31577b;border-radius:5px;overflow-wrap:anywhere}.r1{color:#14685b;background:#e2f5ef}.r2{color:#8a5010;background:#fff0d9}details{background:#edf4ff;margin:14px 0;border-radius:10px;padding:10px 14px}summary{cursor:pointer;color:#235ba5;font-weight:600}.exp{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;white-space:nowrap}.exp input{width:17px;height:17px;accent-color:#235ba5}.question>span:first-child{min-width:0}.sticky{overflow-wrap:anywhere}#expbar{margin:0 0 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.detail #expbar{display:none}#expbar small{flex:1;font-size:13px}.text mark{border-radius:3px}.reading .text h2{font-size:20px} @media(max-width:830px){#expbar{margin:0 12px 10px;gap:6px}#expbar small{font-size:12px}.chips{padding-bottom:9px}.exp{font-size:13px}.sticky{padding:9px 11px}} #methods{display:flex;align-items:center;gap:7px;margin-bottom:10px}#methods button{background:white;border:1px solid var(--line);font-weight:600;font-size:15px;padding:7px 15px}#methods [aria-pressed=true]{background:#235ba5;color:white}#compare{color:#235ba5;border-color:#92b1d6!important}#cmp{width:min(1150px,96vw);max-width:96vw;max-height:90dvh}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#grid>div{padding:12px;background:#f3f6fa;border-radius:12px;min-width:0}#grid button{display:flex;gap:10px;text-align:left;width:100%;background:white;margin:6px 0;font-size:15px}#grid button:hover{outline:1px solid #235ba5}#grid h3,#grid h4{margin:9px 4px}#grid .reason{margin:5px 0 0}#grid b{color:#235ba5}#what{overflow-wrap:anywhere}#cmp>.bar{position:sticky;top:-1px;background:white;z-index:1}#cmp{padding-top:0}#cmp>.bar{padding:10px 0}.detail #methods{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}#hint{overflow-wrap:anywhere}
+@media(max-width:830px){#methods{padding:0 10px;gap:4px}#methods button{padding:7px 8px;font-size:14px}#grid{display:flex;overflow:auto;scroll-snap-type:x mandatory}#grid>div{flex:0 0 88%;scroll-snap-align:start}#cmp{padding:0 12px 18px}#methods .grow{display:none}#methods #compare{margin-left:auto}#hint{line-height:1.4}#methods #samples{font-size:13px}#expbar{margin-bottom:7px}.field input{font-size:16px}}
+a.src51{display:block;width:fit-content;max-width:100%;margin:0 0 10px auto;color:#205997;font-size:13px;line-height:1.6;padding:3px 6px;background:#f0f6fe;border-radius:6px;overflow-wrap:anywhere}a.src51:hover{text-decoration:underline}.text h2+.src51{margin-left:0;font-size:15px}#segments{color:#37597b;font-size:14px;max-height:52px;overflow:auto;overflow-wrap:anywhere}#segments:not(:empty){margin:-2px 0 10px}.detail #segments{display:none}@media(max-width:830px){#segments{padding:0 13px;font-size:13px;max-height:42px}.src51{min-height:27px}} #scope53{display:flex;gap:6px;align-items:center;margin-bottom:10px}#scope53 button{border:1px solid #c9d7e8;background:white;padding:4px 16px;font-size:14px;border-radius:7px}#scope53 [aria-pressed=true]{background:#245a9d;color:white}#scope53 small{margin-left:5px}#context53:not(:empty){color:#135f57;font-size:15px;font-weight:600;margin-bottom:5px;max-height:50px;overflow:auto}.reading #scope53,.detail #scope53,.detail #context53{display:none}.law53{background:#e6edf7;color:#355683;border-radius:5px;font-size:13px;display:inline-block;padding:2px 8px;margin:2px 8px 5px 0}.first53{background:#d9f3eb;color:#075b47}#segments{max-height:28px} @media(max-width:830px){#scope53{margin:0 12px 8px}#scope53 button{padding:4px 10px}#scope53 small{font-size:12px}#context53{padding:0 12px}#context53:not(:empty){font-size:13px;max-height:40px}#segments:not(:empty){font-size:12px;max-height:22px;margin:0 0 6px}#methods{flex-wrap:wrap}}@media(max-height:640px){main{min-height:620px}body{overflow:auto}} #context53:not(:empty){max-height:4.6em;line-height:1.45;overflow:auto} #confidence55:not(:empty){font-size:14px;color:#795010;margin:0 0 5px;line-height:1.45}#confidence55[data-level=高]:not(:empty){color:#086450}.detail #confidence55{display:none}.netbtn55,#net55 button{border:1px solid #b5cce0;border-radius:8px;padding:6px 11px;background:#f3f8ff;color:#154575;font-size:14px}.netbtn55{margin:5px 0}#net55{width:min(650px,94vw);max-height:85dvh;padding:0 18px 22px;overflow:auto;color:#183a55;line-height:1.55}#net55 .bar55{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:4px}#net55 button:disabled{opacity:.35}.hub55{background:#e3f4f0;padding:15px;border-radius:12px;margin-bottom:10px}.hub55 p{margin:6px 0 10px}.nodes55{display:flex;gap:7px;flex-wrap:wrap;border-left:3px solid #a8c6da;padding-left:10px}#net55 h4{margin:14px 0 6px}#net55 button:hover,.netbtn55:hover{background:#daeafc}@media(max-width:830px){#confidence55:not(:empty){padding:0 12px;font-size:12px}#net55{padding-inline:10px}#net55 button{padding:5px 8px}} #ask56:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:6px;color:#164b70;font-size:14px}#ask56 button,#evaluate56{background:#edf4ff;color:#204f86;border-radius:7px;border:1px solid #b5cde4;padding:4px 9px;font-size:14px}#ask56 button[aria-pressed=true]{background:#155782;color:white}#joint56{padding:8px 12px;background:#eef6ff;border-radius:9px;margin:8px 0;line-height:1.7;color:#19466c}#joint56 summary{cursor:pointer;font-weight:600}#target56{width:146px;padding:6px;background:white;border:1px solid #8daabe;border-radius:6px;font-size:16px}#output56{font-size:14px}#confidence55[data-level=低]:not(:empty){color:#9d4320}.detail #ask56:not(:empty){display:none}@media(max-width:830px){#ask56:not(:empty){padding:0 12px;font-size:13px;max-height:85px;overflow:auto}#ask56 button{font-size:13px;padding:4px 6px}#ask56 strong{width:100%}#ask56:not(:empty)~#context53:not(:empty){max-height:1.55em}} </style>
+<body><header><svg width="37" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="10" fill="#235ba5"/><path d="M19 12Q14 9 7 10V26Q14 25 19 28Q24 25 31 26V10Q24 9 19 12V28" fill="none" stroke="white" stroke-width="2"/></svg><h1>AI 著作權知識庫</h1><span class="tag desktop">V0.7</span><div class="grow"></div><nav><button id="qa">查問題</button><button id="read">讀文件</button><button id="launch60">✦ AI 問答</button></nav></header>
+<main><form><div class="field"><svg width="21" height="21" fill="none" stroke="#54718f" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M14 14l6 6"/></svg><input maxlength="512" type="search" aria-label="搜尋問題、條號或內文" placeholder="輸入問題、關鍵字或條號"><button type="button" id="clear" aria-label="清除搜尋">✕</button></div><button class="primary">搜尋</button><button type="button" class="link" id="help">說明</button></form><div id="methods"><button data-method="0">關鍵字</button><button data-method="1">語意</button><button data-method="2">混合</button><div class="grow"></div><button id="samples">試範例</button><button id="compare">比較排名</button></div><div id="expbar"><label class="exp"><input type="checkbox" checked id="expand">同義詞與關聯詞</label><small id="hint"></small></div>
+<div id="scope53" aria-label="文件來源"></div><div id="confidence55" aria-live="polite"></div><div id="ask56"></div><div id="context53"></div><div id="segments"></div><div class="chips"></div><div class="panes"><aside><div class="sticky" id="tools"></div><div id="list"></div></aside><article><div class="sticky bar" id="top"></div><div class="text"></div></article></div><div class="bar foot"><span>摘要供查詢參考，適用時請核對原文與生效狀態。</span><span class="desktop">3 份文件　·　V0.7 個人版　2026.12.27</span></div></main><style>
+#launch60{background:#184d93;color:white;white-space:nowrap}
+#ai60{margin:0;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:#f2f5fa;color:#183351;font:16px/1.7 system-ui}
+#ai60[open]{display:flex;flex-direction:column}
+#ai60 *{min-width:0;overflow-wrap:anywhere}
+#ai60 .aRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ai60 .atop{background:white;border-bottom:1px solid #dae3ed;padding:12px 3vw}
+#ai60 .aGrid{width:min(1440px,96%);margin:16px auto;display:grid;gap:14px;grid-template-columns:56fr 44fr;flex:1;min-height:0}
+#ai60 .pane{border:1px solid #d9e2ec;border-radius:16px;display:flex;flex-direction:column;background:white;min-height:0;overflow:hidden}
+#ai60 .pad{padding:16px 22px}
+#ai60 .scroll60{overflow:auto;flex:1;padding:20px 24px}
+#ai60 small{color:#52667b;font-size:13px}
+#ai60 button{font-size:14px;font-weight:550;padding:7px 11px;color:#205a99;background:#eef5fd}
+#ai60 button:hover,#ai60 .fill60{background:#205698;color:white}
+#ai60 button:disabled{opacity:.5}
+#ai60 h2{font-size:21px;margin:6px 0 14px}
+#ai60 .bubble{background:#edf4ff;padding:13px 17px;border-radius:14px 14px 3px 14px;margin:0 0 18px 9%;white-space:pre-wrap}
+#ai60 .reply{white-space:pre-wrap;line-height:1.95;margin:10px 0}
+#ai60 .reply button{padding:0 5px;margin:0 2px}
+#ai60 .bottom{border-top:1px solid #dae3ed}
+#ai60 textarea{font:inherit;background:#f9fbfe;color:inherit;border:1px solid #becfe2;width:100%;padding:10px 14px;resize:vertical;border-radius:10px}
+#ai60 a{color:#195b9e}#ai60 .turn60{border-bottom:1px solid #dde6ee;padding-bottom:18px;margin-bottom:20px}
+#ai60 .mobile60{display:none}#ai60 .tip60{border-left:3px solid #dfa244;padding:10px 14px;background:#fff9ec;margin:14px 0;font-size:14px}
+#ai60 img,#ai60 table{max-width:100%}
+@media(max-width:790px){#ai60 .aGrid{display:flex;margin:6px auto}#ai60 .pane{flex:1}#ai60 .pad,#ai60 .scroll60{padding:12px}#ai60 .mobile60{display:block}#ai60 .desk60{display:none}#ai60 #right60{display:none}#ai60 #right60.open60{display:flex;position:absolute;inset:9% 0 0;box-shadow:0 -25px 40px #142d4944;z-index:3}#ai60 textarea{height:70px}#ai60 .atop{padding:8px}#launch60{padding:6px}header nav button{font-size:13px;padding:6px 5px}header h1{font-size:15px}header svg{display:none}}
+#ver60{background:#eff6ff;border:1px solid #c6dbf4;font-weight:600;font-size:14px;border-radius:8px;padding:7px;color:#215794}
+#ai60 .audit{font-size:14px;color:#245846;background:#edf8f4;border-radius:9px;padding:9px 12px;margin:10px 0}
+#ai60 details{padding:10px 0;font-size:14px}#ai60 summary{color:#225798;cursor:pointer}#ai60 pre{white-space:pre-wrap;font:inherit;padding:14px;background:#f1f6fb}
+@media(max-width:480px){#cost60{font-size:11px!important}#ai60 .pad{padding:10px}}
+</style>
+<dialog id="ai60" aria-label="AI 問答"><div class="aRow atop"><button id="back60">‹ 返回知識庫</button><b>✦ AI 問答</b><small class="desk60">V0.7　／　Cloudflare Workers AI · Gemma 4　僅用免費額度</small><button style="margin-left:auto" id="new60">新問題</button></div>
+<div class="aRow user7"><small id="auth60"></small><div id="user60"></div></div><div class="aGrid"><div class="pane"><div class="pad aRow"><select id="ver60" aria-label="回答版本"><option value="5">新版回答 · 0.6.5</option><option value="0">V0.6 原版</option></select><small id="cost60" style="margin-left:auto">本頁用量 0 Neurons</small></div>
+<div class="scroll60 bottom" id="thread60" aria-live="polite"></div>
+<div class="pad bottom"><div id="status60" role="status"></div><textarea id="q60" maxlength="215" rows="2" aria-label="輸入問題" placeholder="描述使用情境、授權範圍或合約條件…"></textarea>
+<div class="aRow"><small style="flex:1">先預覽再送至 Cloudflare。請勿輸入機密或個資。</small><button class="fill60" id="send60">預覽問題 ↑</button></div></div></div>
+<div class="pane" id="right60"><div class="pad aRow"><b>法源對照</b><small>原文優先</small><button class="mobile60" style="margin-left:auto" id="hide60">回到問答 ↓</button></div><div id="docs60" class="scroll60 bottom"></div></div></div><dialog id="confirm60"><b>確認送出內容</b><p><small>本次會將以下問題與法源傳至 Cloudflare Workers AI，並附上回答格式要求。每次問答各計一次用量。</small></p><pre id="toSend60"></pre><div class="aRow"><button onclick="this.closest('dialog').close()">返回修改</button><button class="fill60" onclick="this.closest('dialog').close('ok')">確認送出</button></div></dialog></dialog>
+<dialog id="net55" aria-label="法條關聯網"></dialog>
+<dialog><div class="bar"><b>搜尋說明</b><button onclick="this.closest('dialog').close()">關閉 ✕</button></div><p>在擴充關鍵字與混合模式，選擇追問條件可指定優先法條，未選時先補入明確的關聯爭點，再於前三筆之內，依明示優先順序與具體條件調整次序。多重爭點會提示核對，信心不代表機率。相關法條或分支至多補入兩筆，會改變前三名次而不改分數。比較排名中可輸入 2 至 3 條，全部列入文件前三才算聯合命中。混合搜尋以原 250 題檢查原始分差，領先至少 8 分且達 60 分、無歧義與多重爭點時列高。未解歧義、缺少線索且差距小於 3.5 分時保守提示。文件首筆信心只衡量首筆文件的定位線索，並非法律判斷或統計機率。精確條號、條件與分數一致時較高，多重爭點或分數接近時請對照候選條文。法條關聯網可逐條瀏覽，不計入搜尋名次。勾選擴充搜尋後，關鍵字與混合模式會辨識查詢意圖。若同時命中多項規則，優先辨識明示提問，再區分救濟程序、特殊條件與一般利用。背景線索不會單獨取得優先順位，仍可參與原本計分。分類依文字規則推測，無法確認個案是否滿足所有法定要件。符合明確條件時，最多兩條規則相符的法條優先列出，後續才依原分數排序。純語意模式不套用這層規則。分數代表原始相關度。文件結果第一條可用法條標為主要法條，相關條文列為補充。問答卡則依該題原有的法條順序標示。這些標籤是查閱建議，不代表法律效力。來源按鈕可複選，再按一次可取消。直接輸入條號會自動切到法律範圍。不同色標籤顯示實際比對詞，關聯詞僅供延伸查找，不代表法律概念相同。例：「版權」對應「著作權」，「翻唱」可找到「錄音著作」。取消勾選可限原詞。文件搜尋包含章節、條文、摘要及標題。</p><p>輸入「翻唱」或「Suno」搜尋問題與原文。空格分詞優先完整匹配，另納入部分命中，例如「音樂 授權」。忽略英文大小寫、全半形與空白。</p><p>輸入「26-1」「第 26-1 條」或「第26條之1」直接看法條。清空搜尋即可瀏覽全部。</p><p>主題只篩選問答，原文搜尋涵蓋三份文件。「讀文件」可選擇單一文件搜尋。藍色列表示正在查閱的依據。</p><p>問答與白話摘要已預先整理，不會即時呼叫 AI。資料取自 3 份 Markdown，無自動更新。外部官方連結需要網路。</p><p>關鍵字沿用 V0.4 規則。語意搜尋以 BGE-small-zh-v1.5 將查詢和文件轉為向量，取各段最高餘弦相似度。門檻 0.455，最多列 12 筆且與最高分相差不超過 24 分。混合搜尋另保留詞彙命中，有詞彙命中時語意占 80%、詞彙占 20%，其餘語意候選以語意 95% 加上部分字詞重疊 5% 排序。混合模式再依文件類別和專業概念加減分。專業概念對混合分數的額外提升最高為 11 分，一般詞最高 7.5 分，弱提示最高 2.5 分，多個概念按數量平方根折減，重複命中同一概念不累加。辨識線索僅提示檢索方向。關閉同義詞與關聯詞可停用行為辨識。，一般問題優先法條，AI 問題提高指引和函釋權重，註腳通常降權。關鍵字模式支援中文斷詞與部分詞彙命中。語意模式維持原模型。分數乘 100 顯示，並非正確率。</p><p>本機索引含原文段落、摘要及少量編輯情境例句，不作為法源。語意查詢取前 126 個模型詞元。條號直接定位。空白時比較排名會帶入咖啡廳範例。僅檢索，不生成答覆。</p><details><summary>模型與軟體授權</summary><pre>BGE-small-zh-v1.5 (BAAI, Xenova ONNX quantization)
+MIT License
+
+Copyright (c) 2022 staoxiao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ONNX Runtime Web 1.17.3
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+OpenCC TSCharacters (first character mappings), Apache 2.0, BYVoid and contributors
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</pre></details></dialog>
+<dialog id="cmp"><div class="bar"><b>搜尋排名比較</b><button onclick="this.closest('dialog').close()">關閉 ✕</button></div><strong id="what"></strong><p class="meta">各列前 5 筆，點選即可開啟。分數只用於同模式排序，並非正確率。<span class="mobile">左右滑動比較。</span></p><details id="joint56"><summary>多法條聯合評估 · 前三筆文件</summary><label>預期條號 <input type="text" id="target56" maxlength="65" placeholder="例 52、64"></label> <button id="evaluate56">檢查命中</button><div id="output56" aria-live="polite"></div></details><div id="grid"></div></dialog>
+
+<style>
+#ai60 .user7{padding:7px 3vw;background:white;border-bottom:1px solid #dae3ed;justify-content:space-between}
+#confirm60{width:min(610px,95vw);border:1px solid #d6e2ef;border-radius:16px;padding:22px;color:#173b69}
+#confirm60 pre{overflow:auto;max-height:50dvh;line-height:1.7}
+#confirm60::backdrop{background:#11335260}
+#top{gap:4px}#top button,#top a{white-space:nowrap;padding:6px}
+#top b{flex:1;white-space:nowrap}
+@media(max-width:720px){#top{font-size:13px;flex-wrap:wrap;height:auto}#top b{display:none}#top button,#top a{padding:4px;font-size:12px}#ai60 .user7{gap:3px}#ai60 .user7 small{font-size:12px}#ai60 .atop button{font-size:12px}}
+</style>
+<script defer src="assets/ort.js"></script><script defer src="tokenizer.js"></script>
+<script defer src="documents.js"></script><script defer src="app.js"></script>
+<script defer src="assistant.js"></script></body></html>
