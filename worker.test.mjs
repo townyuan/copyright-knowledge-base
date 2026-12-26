@@ -1,37 +1,54 @@
-// Local simulated identity and service tests. No external requests.
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import worker from './worker.mjs';
-const origin='https://ai-copyright.townyuan.tw';
-const client='demo.apps.googleusercontent.com';
-const db=new Map([['oauth-client-id',client]]);
-let calls=0;
-const env={SESSIONS:{get:k=>db.get(k),put:(k,v,opts)=>{assert.equal(opts.expirationTtl,2592000);db.set(k,v)},delete:k=>db.delete(k)},AI:{run(){calls++;return {response:'test',usage:{neurons:1}}}}};
-const send=(path,body,cookie='',site=origin)=>worker.fetch(new Request(origin+'/api/'+path,{method:body?'POST':'GET',headers:{Cookie:cookie,Origin:site,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
-test('personal session, access denial, expiry, sign-out and rate limit',async()=>{
- const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['sign','verify']);
- const pub=await crypto.subtle.exportKey('jwk',pair.publicKey);
- global.fetch=async()=>Response.json({keys:[{...pub,kid:'test'}]});
- const base=await send('session');
- const cookie=base.headers.get('Set-Cookie').split(';')[0];
- const {nonce}=await base.json();
- const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
- const login=async extras=>{
-  const claims={aud:client,iss:'https://accounts.google.com',email:'REPLACE_WITH_OWNER_BEFORE_DEPLOYMENT',email_verified:true,sub:'1',exp:Date.now()/1000+200,nonce,...extras};
-  const p=encode({alg:'RS256',kid:'test'})+'.'+encode(claims);
-  const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,Buffer.from(p));
-  return send('login',{credential:p+'.'+Buffer.from(sig).toString('base64url')},cookie)
- };
- for(const invalid of [{nonce:'no'},{aud:'other'},{iss:'wrong'},{email:'other'},{email_verified:false},{exp:0}])assert.equal((await login(invalid)).status,403);
- const body={q:'demo',docs:['test']};
- assert.equal((await send('ask',body)).status,401);
- const auth=await login({});assert.equal(auth.status,200);
- const sid=auth.headers.getSetCookie()[1].split(';')[0];
- assert.equal((await send('ask',body,sid,'https://example.com')).status,403);
- assert.equal(calls,0);
- for(let i=0;i<10;i++)assert.equal((await send('ask',body,sid)).status,200);
- assert.equal((await send('ask',body,sid)).status,429);
- assert.equal((await send('logout',{},sid)).status,200);
- assert.equal((await send('ask',body,sid)).status,401);
- assert.equal(calls,10);
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import worker from './worker.mjs'
+import {spawnSync} from 'node:child_process'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+const host='ai-copyright.townyuan.tw',origin='https://'+host
+test('anonymous AI protection, SQLite admission and accounting',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'quota-'))
+ const old=Date.now, http=global.fetch
+ t.after(()=>{Date.now=old;global.fetch=http;rmSync(dir,{recursive:true,force:true})})
+ let time=Date.UTC(2026,11,27,12),n=0,count=0
+ Date.now=()=>time
+ global.fetch=async(url,o)=>Response.json({success:o.body.get('response')!=='invalid',hostname:host,action:'copyright_ask'})
+ const DB={
+  prepare(sql){return {sql,bind(...args){this.args=args;return this},run(){return DB.batch([this])}}},
+  async batch(q){
+   const p=spawnSync('python3',['-c',`
+import json,sqlite3,sys
+db=sqlite3.connect(sys.argv[1])
+db.row_factory=sqlite3.Row
+results=[]
+with db:
+ for q in json.load(sys.stdin):
+  stmt=db.execute(q['sql'],q.get('args',[]))
+  results.append(dict(meta=dict(changes=stmt.rowcount),results=list(map(dict,stmt.fetchall()))))
+print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
+   assert.equal(p.status,0,p.stderr.toString())
+   return JSON.parse(p.stdout)
+  }
+ }
+ const env={DB,TURNSTILE_SECRET:'local',AI:{async run(){count++;return {response:'ok',usage:{neurons:6.25}}}}}
+ async function ask(ip='192.0.2.1',token=String(++n),device='a'){
+  const body=JSON.stringify({q:'授權',docs:['著作權法第37條'],token})
+  const res=await worker.fetch(new Request(origin+'/api/ask',{method:'POST',headers:{origin,'Content-Type':'application/json','CF-Connecting-IP':ip,'Content-Length':Buffer.byteLength(body),cookie:'__Host-qa='+device.repeat(36)},body}),env)
+  const d=await res.json()
+  return d.error||d.remaining
+ }
+ assert.equal(await ask(undefined,'invalid'),'verify')
+ assert.equal(count,0)
+ assert.deepEqual(await Promise.all([ask(),ask(),ask(),ask()]).then(a=>a.sort()),[7,8,9,'minute'])
+ assert.equal(await ask('192.0.2.2'),'minute')
+ assert.equal(await ask(undefined,undefined,'b'),'minute')
+ for(let i=4;i<=10;i++){if(i%3===1)time+=60000;assert.equal(await ask(),10-i)}
+ assert.equal(await ask(),'daily')
+ assert.equal(count,10)
+ assert.equal((await DB.batch([DB.prepare('select sum(cost) as spent from calls')]))[0].results[0].spent,62500000)
+ await DB.prepare('update calls set cost=800000000').run()
+ assert.equal(await ask('192.0.2.4',undefined,'c'),'budget')
+ assert.equal(count,10)
+ time+=86400000
+ assert.equal(await ask(),9)
 })
