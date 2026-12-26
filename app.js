@@ -88,7 +88,7 @@ function show(k,focus=false){links51();
  let head='<div class="row"><span class="tag">'+types[kind]+'</span><b>'+names[kind]+'</b></div><small>'+info+'</small>';
  let warn=kind=='L'&&/^L(91|91-1|100|117|98|98-1)$/.test(k)?'<div class="notice">本條涉及尚未施行的修正或刪除，請先核對<a target="_blank" href="https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=J0070017">修正前條文 ↗</a>。</div>':'';
  if(reading){
- area.innerHTML=head+keys.filter(j=>j[0]==doc).map(j=>'<section id="sec'+j+'" class="'+(j==k?'current':'')+'"><small>'+D[j].g+'</small><h2>'+D[j].t+(j[0]=='L'&&short[j]?'　'+short[j]:'')+'</h2>'+source51(j)+netButton55(j)+alertLaw(j)+(plain[j]?'<details><summary>白話摘要</summary><p>'+plain[j]+'</p><small>編輯整理 · 下方為原文</small></details>':'')+D[j].h+'</section>').join('');
+ area.innerHTML=head+keys.filter(j=>j[0]==doc).map(j=>'<section id="sec'+j+'" class="'+(j==k?'current':'')+'"><small>'+D[j].g+'</small><h2>'+D[j].t+(j[0]=='L'&&short[j]?'　'+short[j]:'')+'</h2>'+netButton55(j)+alertLaw(j)+(plain[j]?'<details open><summary>白話摘要</summary><p>'+plain[j]+'</p></details>':'')+D[j].h+'</section>').join('');
  }else{
  let rel=active>=0&&!mode?refs(active).filter(j=>j!=key):[]
  let supp=(pairs53[k]||[]).filter(inScope).filter(j=>!rel.includes(j))
@@ -97,9 +97,43 @@ function show(k,focus=false){links51();
  if(role)head+='<div><span class="law53 first53">'+role+'</span><small>依本次查詢分類，請核對原文</small></div>'
  }
  
- area.innerHTML=head+'<h2>'+d.t+(kind=='L'&&short[k]?'　'+short[k]:'')+'</h2>'+netButton55(k)+source51(k)+'<small>'+d.g+'</small>'+warn+(plain[k]?'<div class="tabs"><button data-tab="0" class="'+(!summary?'on':'')+'">官方原文</button><button data-tab="1" class="'+(summary?'on':'')+'">白話摘要</button></div>':'')+(k=='G13'?'<p>選擇附錄問題</p>'+ref('G14')+ref('G15'):summary&&plain[k]?'<p>'+plain[k]+'</p><small>編輯摘要 · 請對照官方原文</small>':d.h)+(supp.length?'<div class="sub"><small>補充法條 · 與本條相關</small>'+supp.map(j=>ref(j,'補充')).join('')+'</div>':'')+(rel.length?'<div class="sub"><small>本題其他依據</small>'+rel.map(ref).join('')+'</div>':'')}
- links51();highlight();if(reading&&k!=keys.find(j=>j[0]==doc))jump($('#sec'+k));
+ area.innerHTML=head+'<h2>'+d.t+(kind=='L'&&short[k]?'　'+short[k]:'')+'</h2>'+netButton55(k)+'<small>'+d.g+'</small>'+warn+(plain[k]?'<div class="tabs"><button data-tab="0" class="'+(!summary?'on':'')+'">官方原文</button><button data-tab="1" class="'+(summary?'on':'')+'">白話摘要</button></div>':'')+(k=='G13'?'<p>選擇附錄問題</p>'+ref('G14')+ref('G15'):summary&&plain[k]?'<p>'+plain[k]+'</p><small>編輯摘要 · 請對照官方原文</small>':d.h)+(supp.length?'<div class="sub"><small>補充法條 · 與本條相關</small>'+supp.map(j=>ref(j,'補充')).join('')+'</div>':'')+(rel.length?'<div class="sub"><small>本題其他依據</small>'+rel.map(ref).join('')+'</div>':'')}
+ links51();highlight();sizeLastSection();if(reading&&k!=keys.find(j=>j[0]==doc))jump($('#sec'+k));
 }
+// Keep the single official link and toolbar actions tied to the visible section.
+function sizeLastSection(){
+ if(!reading||!right.clientHeight)return
+ const last=$('.text > section:last-child')
+ if(last)last.style.minHeight=Math.max(0,right.clientHeight-$('#top').offsetHeight-12)+'px'
+}
+new ResizeObserver(sizeLastSection).observe(right)
+right.addEventListener('scroll',()=>{
+ if(!reading||!right.clientHeight)return
+ const sections=right.querySelectorAll('.text > section[id^="sec"]')
+ if(!sections.length)return
+ const edge=$('#top').getBoundingClientRect().bottom+32
+ let lo=0,hi=sections.length
+ while(lo+1<hi){
+  const mid=(lo+hi)>>1
+  if(sections[mid].getBoundingClientRect().top<=edge)lo=mid
+  else hi=mid
+ }
+ const current=sections[lo],id=current.id.slice(3),link=$('#top a')
+ if(!link||!D[id]||id===key)return
+ key=id
+ link.href=D[id].u
+ link.title=D[id].t
+ $('.text section.current')?.classList.remove('current')
+ current.classList.add('current')
+ $('#list .hit.on')?.classList.remove('on')
+ const row=$('#list .hit[data-k="'+id+'"]')
+ if(row){
+  row.classList.add('on')
+  const rect=row.getBoundingClientRect()
+  if(left.clientHeight&&(rect.top<$('#tools').getBoundingClientRect().bottom||rect.bottom>left.getBoundingClientRect().bottom))locate()
+ }
+ history.replaceState(null,'','#/documents/'+id)
+},{passive:true})
 function jump(e){if(e)right.scrollTop+=e.getBoundingClientRect().top-$('#top').getBoundingClientRect().bottom-12}
 function run(auto=false){
  main.classList.remove('detail');summary=false;filter();if(!reading&&auto)mode=number()||ask56||matches53.length&&results.length||!questions.length&&results.length||query&&results.length&&questions.length&&ranks[results[0]].rank<ranks[questions[0]].rank?1:0;
@@ -277,7 +311,7 @@ function source51(id){
  return '<a class="src51" target="_blank" rel="noopener noreferrer" title="'+d.u+'" href="'+d.u+'">'+label+' ↗</a>'
 }
 function links51(){
- for(let item of document.querySelectorAll('.text [data-k],#grid [data-pick]')){
+ for(let item of document.querySelectorAll('#grid [data-pick]')){
  let id=item.dataset.k||item.dataset.pick;if(!D[id]||item.nextElementSibling?.classList.contains('src51'))continue
  item.insertAdjacentHTML('afterend',source51(id))
  }
@@ -759,7 +793,7 @@ async function copy7(b,v){
 }
 function openLaw7(k){
  if(!D[k])return
- startRead(k);requestAnimationFrame(()=>document.getElementById('sec'+k)?.scrollIntoView({block:'nearest'}))
+ startRead(k)
 }
 main.addEventListener('click',e=>{
  const b=e.target.closest('button')
