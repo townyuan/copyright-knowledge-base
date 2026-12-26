@@ -51,7 +51,7 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  assert.equal(count,10)
  time+=86400000
  assert.equal(await ask(),9)
- const request=(key='',body,source=origin)=>worker.fetch(new Request(origin+'/api/admin'+(body?'/state':''),{method:body?'POST':'GET',headers:{cookie:key,origin:source,'X-Admin-Action':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}),env)
+ const request=(key='',body,source=origin)=>worker.fetch(new Request(origin+'/api/admin'+(body?'/state':''),{method:body?'POST':'GET',headers:{'CF-Connecting-IP':'192.0.2.50',cookie:key,origin:source,'X-Admin-Action':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}),env)
  const gate=await request()
  assert.equal(gate.status,403)
  const cookie=gate.headers.get('set-cookie').split(';')[0]
@@ -59,6 +59,8 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  assert.ok(!text.includes('今日全站用量'))
  const fp=text.match(/<code>([0-9a-f]{64})<\/code>/)[1]
  await DB.prepare('INSERT INTO owner9 VALUES(1,?,?)').bind(fp,time+30*86400000).run()
+ const upgrade=(await import('./worker.mjs?upgrade')).default
+ assert.equal((await upgrade.fetch(new Request(origin+'/api/admin',{headers:{cookie}}),env)).status,200)
  assert.equal((await request('bad',{paused:true})).status,403)
  assert.equal((await request(cookie,{paused:true},'https://example.com')).status,403)
  assert.equal((await request(cookie,{paused:true})).status,200)
@@ -75,6 +77,36 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  time+=86400000
  assert.equal(await ask(),9)
  assert.equal((await DB.batch([DB.prepare('select count(*) n from totals9')]))[0].results[0].n,1)
+ const issue=async()=>{
+  const gate=await request()
+  const key=gate.headers.get('set-cookie').split(';')[0]
+  const r=await request(key,{action:'issue'})
+  assert.equal(r.status,200)
+  return {key:r.headers.get('set-cookie').split(';')[0],code:(await r.json()).code}
+ }
+ const approve=(d,name)=>request(cookie,{action:'approve',name,code:d.code})
+ const b=await issue(),c=await issue(),d=await issue()
+ assert.equal((await request(b.key,{action:'approve',code:c.code,name:'unauthorized'})).status,403)
+ assert.equal((await approve(b,'手機')).status,200)
+ assert.equal((await approve(b,'手機')).status,409)
+ assert.equal((await request(b.key)).status,200)
+ const race=(await Promise.all([approve(c,'平板'),approve(d,'第四台')])).map(r=>r.status)
+ assert.deepEqual([...race].sort(),[200,409])
+ const id=(await DB.batch([DB.prepare("SELECT id FROM devices10 WHERE name='手機'")]))[0].results[0].id
+ assert.equal((await request(cookie,{action:'revoke',id})).status,200)
+ assert.equal((await request(b.key)).status,403)
+ assert.equal((await request(b.key,{paused:true})).status,403)
+ assert.equal((await approve(b,'replay')).status,409)
+ assert.equal((await approve(race[0]===409?c:d,'替補')).status,200)
+ const late=await issue()
+ time+=24*86400000
+ const warning=await (await request(cookie)).text()
+ assert.ok(warning.includes('有裝置將於 7 天內到期'))
+ assert.equal((await request(cookie,{action:'renew',id:'original'})).status,200)
+ time+=7*86400000
+ assert.equal((await request(c.key)).status,403)
+ assert.equal((await request(cookie)).status,200)
+ assert.equal((await approve(late,'逾時')).status,409)
  assert.equal((await request(cookie,{action:'logout'})).status,200)
  assert.equal((await request(cookie)).status,403)
 })
