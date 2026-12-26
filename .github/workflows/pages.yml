@@ -24,6 +24,15 @@ jobs:
           mkdir -p dist/assets
           for f in tokenizer.js documents.js app.js assistant.js sw.js; do node --check "$f"; cp "$f" dist/; done
           cp index.html LICENSE* dist/
+          node --test worker.test.mjs
+          # A release must never combine stale cached code and a new interface.
+          ver="${GITHUB_SHA:0:12}"
+          for name in app assistant tokenizer documents; do
+            sed -i "s|${name}\.js|${name}.js?v=$ver|g" dist/index.html dist/sw.js
+          done
+          sed -i "s|./sw.js|./sw.js?v=$ver|g" dist/app.js
+          sed -i "s|copyright-070.1|copyright-$ver|;s@u.search@(u.search\&\&u.search!=='?v=$ver')@" dist/sw.js
+          node --check dist/sw.js
           cat vectors0.b64 vectors1.b64 | tr -d '[:space:]' | base64 -d > dist/assets/vec.bin
           cd dist/assets
           curl --fail -LsS --retry 3 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js' -o ort.js
