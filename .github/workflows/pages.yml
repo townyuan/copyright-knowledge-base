@@ -1,0 +1,42 @@
+name: Publish knowledge base
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check code and prepare static files
+        run: |
+          set -eu
+          mkdir -p dist/assets
+          for f in tokenizer.js documents.js app.js assistant.js sw.js; do node --check "$f"; cp "$f" dist/; done
+          cp index.html LICENSE* dist/
+          cat vectors0.b64 vectors1.b64 | tr -d '[:space:]' | base64 -d > dist/assets/vec.bin
+          cd dist/assets
+          curl --fail -LsS --retry 3 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js' -o ort.js
+          curl --fail -LsS --retry 3 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort-wasm-simd.wasm' -o ort-wasm-simd.wasm
+          curl --fail -LsS --retry 3 'https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/75c43b069aac4d136ba6bc1122f995fedcfd2781/onnx/model_quantized.onnx' -o model.onnx
+          sha256sum -c <<'SUM'
+          654435ead2d823e56d5893ec53be49f6ddb7e827096561aae63501071470cf23  ort.js
+          6783fcd6647ce1b426a527c31412a9c40894552faa609e9c931b3239a3438071  ort-wasm-simd.wasm
+          15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc  model.onnx
+          c37d6b808a805b23499ef10f4942d3a91f7d56f0993697da2d4ffd7b46e36cd6  vec.bin
+          SUM
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy
