@@ -104,7 +104,7 @@ async function dashboard(r,path,db,headers,send,kv){
  headers.set('Referrer-Policy','no-referrer')
  headers.set('X-Frame-Options','DENY')
  headers.set('Vary','Cookie')
- if(page?r.method!=='GET':r.method!=='POST'||r.headers.get('Origin')!==site||r.headers.get('X-Admin-Action')!=='1'||r.headers.get('Content-Type')!=='application/json'||+(r.headers.get('Content-Length')||0)>128)return send({},403)
+ if(page?r.method!=='GET':r.method!=='POST'||r.headers.get('Origin')!==site||r.headers.get('X-Admin-Action')!=='1'||r.headers.get('Content-Type')!=='application/json'||+(r.headers.get('Content-Length')||0)>256)return send({},403)
  let key=r.headers.get('Cookie')?.match(/(?:^|; *)__Host-cpadmin=([a-f0-9-]{72})(?:;|$)/)?.[1]
  const cookie=(k,ttl)=>headers.append('Set-Cookie','__Host-cpadmin='+k+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+ttl)
  if(!key){
@@ -119,7 +119,7 @@ async function dashboard(r,path,db,headers,send,kv){
  if(!page){
   const body=await r.json().catch(()=>null)
   const action=body?.action
-  if(['restore','beginSeed','confirmSeed'].includes(action))return recovery11({db,kv,fp,active,now,body,send,cookie,perm})
+  if(['direct','restore','beginSeed','confirmSeed'].includes(action))return recovery11({db,kv,fp,active,now,body,send,cookie,perm})
   if(action==='check')return send({active})
   if(action==='issue'&&!active){
    const ip=r.headers.get('CF-Connecting-IP')
@@ -174,7 +174,13 @@ async function dashboard(r,path,db,headers,send,kv){
   headers.set('Content-Type','text/html; charset=utf-8')
   return new Response('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 使用統計｜著作權知識庫</title><style>'+skin9+'</style><body><main><header><a href="/">← 著作權知識庫</a><span>管理專區</span></header>'+body+'</main></body></html>',{status,headers})
  }
- if(!active)return html(`<section><h1>新增管理裝置</h1><p>請在自己的新裝置上取得配對碼，再用已授權的電腦或手機開啟管理儀表板，進入「裝置管理」核准。</p>
+ if(!active)return html(`<h1>新增管理裝置</h1><p>選擇一種方式授權此瀏覽器。最多 3 台，每台有效 30 天。</p>
+ <section id="direct12"><h2>使用 Google Authenticator</h2><p>已綁定驗證器即可直接登入，無須其他裝置核准。</p>
+ <div class="row pair"><label>裝置名稱<input id="label12" maxlength="22" placeholder="例如 我的手機" autocomplete="off"></label>
+ <label>6 位數動態驗證碼<input id="otp12" autocomplete="one-time-code" inputmode="numeric" maxlength="7" placeholder="000000"></label>
+ <button id="login12" class="go">驗證並登入</button></div><p role="status" id="message12" style="color:#9a300e"></p>
+ <small>僅在自己的裝置上操作。驗證碼每 30 秒更新，每組只能使用一次。</small></section>
+ <section><h2>由已授權裝置核准</h2><p>在本機取得配對碼，再到已授權裝置的「裝置管理」輸入並核准。</p>
  <button class="go" id="issue">取得一次性配對碼</button>
  <div id="pending" hidden><h2 id="code" style="letter-spacing:2px;overflow-wrap:anywhere"></h2><p id="count" role="status"></p>核准後本頁會自動開啟。請勿將配對碼交給他人。</div>
  <p id="err" role="alert"></p><p><a href="/api/admin">重新檢查授權</a></p>
@@ -244,13 +250,13 @@ function render9({security,devices,day,now,expiry,paused,start,rows},nonce){
  <small>每個統計日從上午 8 點開始，含今天。灰色代表尚無紀錄，不列入平均。僅保留近 30 天的每日彙總。</small></section>
  <section><div class="row"><div><h2>公開 AI 問答</h2><small>暫停只影響新提問，搜尋與文件閱讀照常開放。</small></div><button id="switch" class="${paused?'go':'stop'}">${paused?'恢復':'暫停'} AI 問答</button></div><p id="error" role="alert"></p></section>
  <section id="devices"><div class="row"><h2>裝置管理</h2><mark>已授權 ${devices.length} / 3 台</mark></div>
- <small>每個瀏覽器分開計算。延長後從現在起算 30 天，撤銷後即無法再次存取。</small>
+ <small>新裝置可用 Google Authenticator 直接登入，或使用下方配對功能。每個瀏覽器分開計算。延長後從現在起算 30 天，撤銷後即無法再次存取。</small>
  ${devices.map(d=>`<div class="row device"><div><b>${d.name.replace(/[&<>"']/g,'')} ${d.current?' · 本機':''}</b><br><small>到期 ${clock(d.expires)}</small> ${d.expires-now<=7*DAY?'<mark class="warn">剩 '+Math.ceil((d.expires-now)/DAY)+' 天</mark>':''}</div><div><button data-act="renew" data-id="${d.id}">延長 30 天</button> <button data-act="${d.current?'logout':'revoke'}" data-id="${d.id}" style="color:#ac3022">撤銷</button></div></div>`).join('')}
- ${devices.length>=3?'<p>已達 3 台上限。請先撤銷一台再配對。</p>':`<h2>核准新裝置</h2><p><small>新裝置開啟 <a href="/api/admin">本頁網址</a> 取得配對碼，有效 5 分鐘。只核准自己持有的裝置。</small></p>
+ ${devices.length>=3?'<p>已達 3 台上限。請先撤銷一台再配對。</p>':`<h2>核准新裝置</h2><p><small>新裝置開啟 <a href="/api/admin">本頁網址</a>，選「由已授權裝置核准」取得配對碼，有效 5 分鐘。只核准自己持有的裝置。</small></p>
  <div class="row pair"><label>裝置名稱<input id="name" maxlength="22" placeholder="例如 我的手機"></label><label>一次性配對碼<input id="pin" maxlength="18" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label><button class="go" id="approve">核准裝置</button></div>`}
  <p id="notice" role="status"></p></section>
  ${recoveryPanel11(!!security.box,security.hashes?.length||0,nonce)}
- <footer>V0.7.3 · 本機管理授權至 ${clock(expiry)}（台灣時間）</footer>
+ <footer>V0.7.4 · 本機管理授權至 ${clock(expiry)}（台灣時間）</footer>
  <dialog><h2 id="confirm"></h2><p id="note"></p><div class="row" style="margin-top:20px"><button id="cancel">取消</button><button id="apply" class="stop">確認</button></div></dialog>
  <script nonce="${nonce}">
  const data=${JSON.stringify(data)},paused=${!!paused},el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:3})
@@ -319,7 +325,7 @@ function render9({security,devices,day,now,expiry,paused,start,rows},nonce){
 }
 
 
-// V0.7.3 — only the owner browser ever receives a setup secret or clear backup codes.
+// V0.7.4 — only the owner browser ever receives a setup secret or clear backup codes.
 const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n))
 const base64=b=>btoa(String.fromCharCode(...b))
 const decode64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
@@ -357,7 +363,7 @@ async function openSeed(kv,box){
 }
 const backupHash=code=>digest('backup11|'+code)
 async function recovery11({db,kv,fp,active,now,body,send,cookie,perm}){
- const action=body.action,restore=action==='restore'
+ const action=body.action,direct=action==='direct',restore=action==='restore'||direct
  const denied=()=>send({error:'invalid'},403)
  if(restore?active:!active)return denied()
  const query=async(sql,...args)=>(await db.batch([db.prepare(sql).bind(...args)]))[0].results[0]
@@ -374,7 +380,8 @@ async function recovery11({db,kv,fp,active,now,body,send,cookie,perm}){
   return res[1].meta.changes>0
  }
  const throttled=()=>send({error:'wait15'},429)
- if(restore&&(!state.box||await query('SELECT 1 FROM devices10 WHERE expires>? LIMIT 1',now)))return denied()
+ if(direct&&(!/^[0-9]{6}$/.test(pin)||typeof body.name!=='string'||!/^[\p{L}\p{N} _.-]{1,22}$/u.test(body.name)||!body.name.trim()))return denied()
+ if(restore&&(!state.box||!direct&&await query('SELECT 1 FROM devices10 WHERE expires>? LIMIT 1',now)))return denied()
  if(action==='confirmSeed'){
   const pending=await query('SELECT box FROM setup11 WHERE slot=1 AND owner=? AND rev=? AND until>? AND ticket=?',fp,rev,now,String(body.ticket||''))
   if(!pending)return send({error:'stale'},409)
@@ -407,6 +414,20 @@ async function recovery11({db,kv,fp,active,now,body,send,cookie,perm}){
  }
  if(restore){
   const fresh=crypto.randomUUID()+crypto.randomUUID(),newFp=await digest('admin9:'+fresh)
+  if(direct){
+   // Pairing and TOTP contend for the same three slots. Claim the OTP and device in one D1 transaction.
+   const results=await db.batch([
+    db.prepare('DELETE FROM devices10 WHERE expires<=?').bind(now),
+    db.prepare('UPDATE auth11 SET rev=?,config=? WHERE slot=1 AND rev=? AND (SELECT count(*) FROM devices10)<3 AND NOT EXISTS(SELECT 1 FROM devices10 WHERE fingerprint=?)').bind(next,JSON.stringify(state),rev,fp),
+    db.prepare('INSERT INTO devices10 SELECT ?,?,?,? FROM auth11 WHERE rev=?').bind(crypto.randomUUID(),newFp,body.name.trim(),now+30*DAY,next),
+    db.prepare('DELETE FROM pairing10 WHERE fingerprint=? AND EXISTS(SELECT 1 FROM auth11 WHERE rev=?)').bind(fp,next),
+    db.prepare("DELETE FROM trials11 WHERE kind='otp' AND EXISTS(SELECT 1 FROM auth11 WHERE rev=?)").bind(next),
+    db.prepare('SELECT count(*) AS n FROM devices10')
+   ])
+   if(!results[2].meta.changes)return results[5].results[0].n>=3?send({error:'full'},409):denied()
+   cookie(fresh,365*86400)
+   return send({ok:true})
+  }
   const results=await db.batch([
    db.prepare('UPDATE auth11 SET rev=?,config=? WHERE slot=1 AND rev=? AND '+empty).bind(next,JSON.stringify(state),rev,now),
    db.prepare("INSERT INTO devices10 SELECT ?,?,'復原裝置',? FROM auth11 WHERE rev=?").bind(crypto.randomUUID(),newFp,now+30*DAY,next),
@@ -437,7 +458,7 @@ async function recovery11({db,kv,fp,active,now,body,send,cookie,perm}){
 }
 function recoveryPanel11(enabled,left,nonce){
  return `<section id="recovery"><div class="row"><h2>授權復原</h2><mark class="${enabled&&left>2?'':'warn'}">${enabled?'已啟用 · 剩 '+left+' 組備用碼':'尚未設定'}</mark></div>
- <p>所有裝置到期或撤銷後，可用 Google Authenticator 的 6 位數驗證碼，或一組備用復原碼，重新授權 30 天。</p>
+ <p>綁定後可用 Google Authenticator 直接登入新裝置。只有在所有裝置到期或撤銷後，才可使用備用復原碼。</p>
  <div id="start11">${enabled?'<p><small>若要更換手機或重新產生備用碼，請先輸入目前的動態驗證碼或一組備用碼。開始重設即會消耗該備用碼。完成前原驗證器仍有效。</small></p><label>目前的驗證碼或備用碼 <input id="proof11" type="password" autocomplete="off" maxlength="28"></label>':''}
  <button class="go" id="begin11">${enabled?'重新設定驗證器與備用碼':'設定 Google Authenticator'}</button></div>
  <div id="setup11" hidden>
@@ -502,6 +523,24 @@ function setupUI11(draw){
  window.addEventListener('pagehide',()=>{wipe();get('codes').textContent=''})
 }
 function gateUI11(){
+ const byId=id=>document.getElementById(id)
+ const login=byId('login12'),otp=byId('otp12'),label=byId('label12'),msg=byId('message12')
+ login.onclick=async()=>{
+  const name=label.value.trim(),pin=otp.value.replace(/ /g,'')
+  if(!/^[\p{L}\p{N} _.-]{1,22}$/u.test(name)){msg.textContent='請輸入裝置名稱，可使用中英文、數字或空格。';label.focus();return}
+  if(!/^[0-9]{6}$/.test(pin)){msg.textContent='請輸入 6 位數驗證碼。';otp.focus();return}
+  login.disabled=byId('issue').disabled=byId('restore11').disabled=true
+  msg.textContent='正在驗證…'
+  try{
+   const r=await fetch('/api/admin/state',{method:'POST',headers:{'X-Admin-Action':'1','Content-Type':'application/json'},body:JSON.stringify({action:'direct',name,pin})})
+   otp.value=''
+   if(r.ok){location.replace('/api/admin');return}
+   msg.textContent=r.status===429?'已達嘗試次數上限，請在 15 分鐘後再試。':r.status===409?'已達 3 台上限，請在已授權裝置上先撤銷一台。':r.status===403?'驗證未通過。請確認已綁定驗證器並使用最新的未用驗證碼，或改用配對。':'服務暫時無法使用，請稍後重試。'
+  }catch{msg.textContent='連線失敗，請重新檢查授權。'}
+  finally{login.disabled=byId('restore11').disabled=false;byId('issue').disabled=!byId('pending').hidden}
+ }
+ otp.onkeydown=e=>{if(e.key==='Enter'&&!login.disabled)login.click()}
+
  const btn=document.getElementById('restore11'),input=document.getElementById('credential11'),note=document.getElementById('result11')
  btn.onclick=async()=>{
   const pin=input.value.trim()
