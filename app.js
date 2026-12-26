@@ -70,7 +70,12 @@ function draw(){render53();
  let q=Q[i],open=active==i;html+='<div class="card '+(open?'open':'')+'"><button class="question" data-i="'+i+'" aria-expanded="'+open+'"><span>'+badge(i)+q[1]+'</span><span>'+(open?'−':'＋')+'</span></button>'+(open?'<div class="answer"><small>重點摘要</small><p>'+q[2]+'</p><small>查閱依據</small>'+group53(refs(i))+'</div>':'')+'</div>'}
  else for(let k of results){
  let d=D[k],term=ranks[k]?.hits.find(t=>d.raw.toLowerCase().includes(t))||words()[0],pos=d.raw.toLowerCase().indexOf(term),sample=pos<0&&plain[k]?plain[k].slice(0,56):d.raw.slice(Math.max(0,pos-16),Math.max(0,pos-16)+52);
- html+='<button class="hit '+(k==key?'on':'')+'" data-k="'+k+'">'+badge(k)+(!reading?types[k[0]]+'　':'')+label(k)+'<small>'+(query?sample:reading&&doc=='L'?d.g.split(' ／ ').slice(-1)[0]:d.g||d.raw.slice(0,45))+'</small></button>'}
+ const chapter=k[0]==='L'?d.g:''
+ const preview=query?sample:chapter?'':d.g||(!reading||k[0]!=='L'?d.raw.slice(0,45):'')
+ html+='<button class="hit '+(k==key?'on':'')+'" data-k="'+k+'">'+
+  (chapter?'<small class="chapter">'+esc(chapter)+'</small>':'')+
+  '<span class="hit-title">'+badge(k)+(!reading?types[k[0]]+'　':'')+label(k)+'</span>'+
+  (preview?'<small>'+esc(preview)+'</small>':'')+'</button>'}
  list.innerHTML=html||'<div class="empty">沒有相符結果，請縮短關鍵字或清除篩選。<br><button class="link" data-reset>清除搜尋與篩選</button></div>';
 }
 function highlight(){
