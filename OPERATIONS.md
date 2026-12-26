@@ -26,16 +26,25 @@ Cloudflare 代理將 ai-copyright.townyuan.tw/api/* 導向 Worker，GitHub Pages
 
 [官方法規](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0070017) · [BGE](https://huggingface.co/BAAI/bge-small-zh-v1.5) · [ONNX 版本](https://huggingface.co/Xenova/bge-small-zh-v1.5) · [ONNX Runtime](https://github.com/microsoft/onnxruntime) · [Workers AI 額度](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 
-## 管理儀表板
+## 管理儀表板 V0.7.2
 
-[管理入口](https://ai-copyright.townyuan.tw/api/admin) 由 Worker 直接提供。只有核准的瀏覽器能讀取統計與切換問答。授權同時限一個瀏覽器設定檔，有效期最長 30 天。請使用私人裝置。不要把 Cloudflare 權限分享給其他人。撤銷後需重新授權。
+[管理入口](https://ai-copyright.townyuan.tw/api/admin) 限本人使用，同時最多核准 3 個瀏覽器設定檔。每台可查看統計、開關 AI、核准、續期及撤銷其他裝置。僅使用個人裝置。瀏覽器透過 HttpOnly Cookie 辨識，伺服器在每次管理操作核驗授權。
 
-更換瀏覽器或到期後，開啟管理入口並展開識別碼。在 Cloudflare 的 D1 資料庫 copyright-public-quota 主控台，將下行的占位文字換成自己當前瀏覽器畫面上的 64 位十六進位識別碼，執行後重新整理管理入口。此動作會取代先前授權。若 Cookie 曾建立一段時間，先清除該站 __Host-cpadmin Cookie 再重開管理頁。絕對不要核准別人提供的識別碼。
+1. 在手機或新電腦開啟同一入口，按「取得一次性配對碼」，保留畫面。
+2. 在已授權的瀏覽器進入「裝置管理」，輸入裝置名稱及配對碼，核對後按「確認核准」。只核准你自己持有的裝置。配對碼限用一次，5 分鐘有效。
+3. 回到新裝置，保持頁面在前景，約 5 秒自動載入。若已滿 3 台，先撤銷不再使用的裝置。
+4. 每台有效 30 天。最後 7 天在儀表板顯示提醒，按「延長 30 天」從操作當下重算。撤銷後伺服器立即拒絕後續管理操作，已開啟的頁面在切回或定期驗證時更新。遺失裝置要立即撤銷。清除 Cookie 後需重新配對。
+
+### 所有裝置失效時復原
+
+在本人新瀏覽器的管理入口展開「所有裝置皆已到期？」。在 Cloudflare D1 資料庫 copyright-public-quota 主控台，將下行占位文字換成自己當前瀏覽器的 64 位十六進位識別碼，執行後重新整理。只在沒有有效裝置時使用。請勿使用他人提供的識別碼。
 
 ```sql
-INSERT OR REPLACE INTO owner9(slot,fingerprint,expires) VALUES(1,'YOUR_BROWSER_FINGERPRINT',(unixepoch()+2592000)*1000);
+INSERT OR REPLACE INTO devices10(id,fingerprint,name,expires)
+SELECT lower(hex(randomblob(16))),'YOUR_BROWSER_FINGERPRINT','復原裝置',(unixepoch()+2592000)*1000
+WHERE NOT EXISTS (SELECT 1 FROM devices10 WHERE expires>unixepoch()*1000);
 ```
 
-若裝置遺失，可在同一個主控台執行 `DELETE FROM owner9 WHERE slot=1;` 撤銷管理權。儀表板不會顯示問題、回答或網路位址。
+緊急撤銷全部裝置可在同一資料庫執行 `DELETE FROM devices10;` 後重新復原。原有 owner9 授權已由 Worker 自動移轉至 devices10。
 
-每兩分鐘在畫面可見時更新，警示用量為本站 5,000、7,000、8,000 Neurons，在管理頁內顯示。近 7／30 天含今日。每次通過驗證的提問會將前天以前的記錄轉為每日總數，並清理超過 30 天的彙總。暫停設定持續生效至手動恢復。個人計次與預算僅在通過驗證並成功預留時扣除。
+統計每兩分鐘在畫面可見且未操作表單時更新，警示用量為本站 5,000、7,000、8,000 Neurons。近 7／30 天含今日。每次通過驗證的提問會將前天以前的記錄轉為每日總數，並清理超過 30 天的彙總。暫停設定持續生效至手動恢復。個人計次與預算僅在通過驗證並成功預留時扣除。
