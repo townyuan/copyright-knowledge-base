@@ -6,6 +6,10 @@ const schema=[
  'CREATE INDEX IF NOT EXISTS device_time ON calls(device,ts)',
  'CREATE INDEX IF NOT EXISTS day_cost ON calls(dt,cost)',
  'CREATE TABLE IF NOT EXISTS owner9(slot INTEGER PRIMARY KEY CHECK(slot=1),fingerprint TEXT NOT NULL,expires INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS devices10(id TEXT PRIMARY KEY,fingerprint TEXT UNIQUE NOT NULL,name TEXT NOT NULL,expires INTEGER NOT NULL)',
+ "INSERT OR IGNORE INTO devices10 SELECT 'original',fingerprint,'原管理瀏覽器',expires FROM owner9 WHERE slot=1 AND (SELECT count(*) FROM devices10)<3",
+ "DELETE FROM owner9 WHERE fingerprint IN (SELECT fingerprint FROM devices10)",
+ 'CREATE TABLE IF NOT EXISTS pairing10(fingerprint TEXT PRIMARY KEY,token TEXT UNIQUE NOT NULL,until INTEGER NOT NULL,net TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS control9(slot INTEGER PRIMARY KEY CHECK(slot=1),paused INTEGER NOT NULL,start INTEGER NOT NULL)',
  'INSERT OR IGNORE INTO control9 VALUES(1,0,coalesce((SELECT min(dt) FROM calls),unixepoch()/86400*86400000))',
  'CREATE TABLE IF NOT EXISTS totals9(dt INTEGER PRIMARY KEY,n INTEGER,spent INTEGER)'
@@ -105,13 +109,57 @@ async function dashboard(r,path,db,headers,send){
   cookie(key,30*86400)
  }
  const fp=await digest('admin9:'+key)
- const perm='SELECT expires FROM owner9 WHERE slot=1 AND fingerprint=? AND expires>?'
+ const perm='SELECT expires FROM devices10 WHERE fingerprint=? AND expires>?'
+ const [access]=await db.batch([db.prepare(perm).bind(fp,now)])
+ const active=access.results.length>0
  if(!page){
   const body=await r.json().catch(()=>null)
-  if(body?.action==='logout'){
-   const result=await db.prepare('DELETE FROM owner9 WHERE slot=1 AND fingerprint=?').bind(fp).run()
-   cookie('',0)
-   return result.meta.changes?send({ok:true}):send({},403)
+  const action=body?.action
+  if(action==='check')return send({active})
+  if(action==='issue'&&!active){
+   const ip=r.headers.get('CF-Connecting-IP')
+   if(!ip)return send({},403)
+   const net=await digest('pair:'+network(ip)+':'+String(Math.floor(now/DAY)))
+   const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
+   const token=await digest('pair:'+code)
+   const fresh=crypto.randomUUID()+crypto.randomUUID(),newFp=await digest('admin9:'+fresh)
+   const result=await db.batch([
+    db.prepare('DELETE FROM pairing10 WHERE until<=?').bind(now),
+    db.prepare(`INSERT OR REPLACE INTO pairing10(fingerprint,token,until,net)
+     SELECT ?,?,?,? WHERE (SELECT count(*) FROM pairing10 WHERE net=?)<10
+      AND NOT EXISTS (SELECT 1 FROM pairing10 WHERE fingerprint=? AND until>?)
+      AND NOT EXISTS (${perm})`).bind(newFp,token,now+300000,net,net,fp,now+285000,fp,now),
+    db.prepare('DELETE FROM pairing10 WHERE fingerprint=? AND EXISTS (SELECT 1 FROM pairing10 WHERE token=?)').bind(fp,token)
+   ])
+   if(!result[1].meta.changes)return send({error:'wait'},429)
+   cookie(fresh,365*86400)
+   return send({code,until:now+300000})
+  }
+  if(!active)return send({},403)
+  if(action==='approve'){
+   if(!/^[A-HJ-NP-Z2-9]{12}$/.test(body.code)||typeof body.name!=='string'||!/^[\p{L}\p{N} _.-]{1,22}$/u.test(body.name)||!body.name.trim())return send({},400)
+   const token=await digest('pair:'+body.code)
+   const results=await db.batch([
+    db.prepare("DELETE FROM devices10 WHERE expires<=?").bind(now),
+    db.prepare(`INSERT OR IGNORE INTO devices10(id,fingerprint,name,expires)
+     SELECT ?,fingerprint,?,? FROM pairing10 WHERE token=? AND until>? AND fingerprint<>?
+     AND EXISTS (${perm}) AND (SELECT count(*) FROM devices10)<3`).bind(crypto.randomUUID(),body.name.trim(),now+30*DAY,token,now,fp,fp,now),
+    db.prepare("DELETE FROM pairing10 WHERE token=? AND fingerprint IN (SELECT fingerprint FROM devices10)").bind(token),
+    db.prepare('SELECT count(*) AS n FROM devices10')
+   ])
+   if(results[1].meta.changes)return send({ok:true})
+   return send({error:results[3].results[0].n>=3?'full':'invalid'},409)
+  }
+  if(action==='logout'||action==='revoke'||action==='renew'){
+   const current=action==='logout'
+   const clause=current?'fingerprint=?':'id=?'
+   const target=current?fp:body.id
+   if(typeof target!=='string')return send({},400)
+   const renew=action==='renew'
+   const sql=(renew?'UPDATE devices10 SET expires=?':'DELETE FROM devices10')+' WHERE '+clause+' AND expires>? AND EXISTS ('+perm+')'
+   const result=await db.prepare(sql).bind(...(renew?[now+30*DAY]:[]),target,now,fp,now).run()
+   if(current)cookie('',0)
+   return result.meta.changes?send({ok:true}):send({},409)
   }
   if(typeof body?.paused!=='boolean')return send({},400)
   const result=await db.prepare('UPDATE control9 SET paused=? WHERE slot=1 AND EXISTS ('+perm+')').bind(+body.paused,fp,now).run()
@@ -121,17 +169,46 @@ async function dashboard(r,path,db,headers,send){
   headers.set('Content-Type','text/html; charset=utf-8')
   return new Response('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 使用統計｜著作權知識庫</title><style>'+skin9+'</style><body><main><header><a href="/">← 著作權知識庫</a><span>管理專區</span></header>'+body+'</main></body></html>',{status,headers})
  }
- const [access]=await db.batch([db.prepare(perm).bind(fp,now)])
- if(!access.results.length)return html('<section><h1>此瀏覽器尚未授權</h1><p>請由網站擁有人在 Cloudflare D1 核准此瀏覽器。請勿核准他人提供的識別碼。</p><details><summary>顯示此瀏覽器的識別碼</summary><code>'+fp+'</code></details><p><a href="/api/admin">重新檢查授權</a></p></section>',403)
- const [settings,rows]=await db.batch([
+ if(!active)return html(`<section><h1>新增管理裝置</h1><p>請在自己的新裝置上取得配對碼，再用已授權的電腦或手機開啟管理儀表板，進入「裝置管理」核准。</p>
+ <button class="go" id="issue">取得一次性配對碼</button>
+ <div id="pending" hidden><h2 id="code" style="letter-spacing:2px;overflow-wrap:anywhere"></h2><p id="count" role="status"></p>核准後本頁會自動開啟。請勿將配對碼交給他人。</div>
+ <p id="err" role="alert"></p><p><a href="/api/admin">重新檢查授權</a></p>
+ <details><summary>所有裝置皆已到期？</summary>請由網站擁有人透過 Cloudflare D1 復原。僅限本人使用下方的瀏覽器識別碼。<code>${fp}</code></details></section>
+ <script nonce="${nonce}">
+ const el=id=>document.getElementById(id)
+ async function post(action){return fetch('/api/admin/state',{method:'POST',headers:{'X-Admin-Action':'1','Content-Type':'application/json'},body:JSON.stringify({action})})}
+ el('issue').onclick=async()=>{
+  el('issue').disabled=true;el('err').textContent=''
+  try{
+   const res=await post('issue')
+   if(res.status===429)throw Error('請稍後再取得配對碼，短時間內請勿重複申請。')
+   if(!res.ok)throw Error('請啟用 Cookie，再重新檢查授權。')
+   const d=await res.json(),end=Date.now()+300000
+   el('pending').hidden=false;el('code').textContent=d.code.match(/.{4}/g).join('-')
+   function tick(){
+    const seconds=Math.ceil((end-Date.now())/1000)
+    el('count').textContent='等待核准 · 剩餘 '+Math.max(0,seconds)+' 秒'
+    if(seconds<=0){clearInterval(timer);clearInterval(poll);el('pending').hidden=true;el('code').textContent='';el('issue').disabled=false;el('err').textContent='配對碼已過期，請重新取得。'}
+   }
+   const timer=setInterval(tick,1000),poll=setInterval(async()=>{try{if(!document.hidden&&(await (await post('check')).json()).active)location.reload()}catch{}},5000)
+   tick()
+  }catch(e){el('err').textContent=e.message;el('issue').disabled=false}
+ }
+ </script>`,403)
+ cookie(key,365*86400)
+ const [list,settings,rows]=await db.batch([
+  db.prepare("SELECT id,name,expires,fingerprint=? AS current FROM devices10 WHERE expires>? ORDER BY current DESC,expires").bind(fp,now),
   db.prepare('SELECT paused,start FROM control9 WHERE slot=1'),
   db.prepare('SELECT dt,n,spent FROM totals9 WHERE dt>=? UNION ALL SELECT dt,count(*),sum(cost) FROM calls WHERE dt>=? GROUP BY dt ORDER BY dt').bind(day-29*DAY,day-29*DAY)
  ])
- return html(render9({day,now,expiry:access.results[0].expires,...settings.results[0],rows:rows.results},nonce))
+ if(!list.results.some(d=>d.current))return send({},403)
+ return html(render9({devices:list.results,day,now,expiry:access.results[0].expires,...settings.results[0],rows:rows.results},nonce))
 }
 const skin9=`
+.device{border-bottom:1px solid #d7e0eb;padding:16px 0}.pair{align-items:end}.pair label{font-size:14px;flex:1;min-width:175px}.pair input{display:block;width:100%;font:inherit;font-size:16px;padding:9px;border:1px solid #bacddd;border-radius:8px;margin-top:5px}.device b{overflow-wrap:anywhere}#devices{scroll-margin-top:10px}#notice{color:#125585}
+
 *{box-sizing:border-box}body{background:#f2f6fa;color:#142f49;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:22px}header,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #d7e0eb;padding-bottom:14px;font-size:14px}a,summary{color:#165a90;text-decoration:none;cursor:pointer}h1,h2,p{margin:6px 0}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:19px}small,footer,header,th{color:#50677d;font-size:14px}button,select{font:inherit;font-size:15px;border:1px solid #bacddd;background:white;color:#174e80;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}button:disabled{opacity:.6}.stop,.go{background:#ad3627;color:white;border:0}.go{background:#086953}section{margin:18px 0;background:white;border:1px solid #dde6ef;border-radius:17px;padding:22px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.grid b{display:block;font-size:clamp(21px,3.1vw,32px);font-variant-numeric:tabular-nums;letter-spacing:-.6px}.grid div{padding:14px;border-radius:12px;background:#f1f6fb}strong{color:#08745f}mark{background:#ddf5ef;color:#086953;border-radius:8px;padding:4px 9px}.warn{background:#fff0d6;color:#854603}.high{background:#ffe7e1;color:#a83321}.meter{height:14px;background:#e5edf5;border-radius:8px;position:relative;margin:13px 0 5px}.meter i{display:block;height:100%;border-radius:8px}.meter span{position:absolute;top:-3px;height:20px;border-left:2px solid #607c93}.bars{display:flex;height:165px;gap:4px;align-items:end;margin:14px 0 0;border-bottom:1px solid #cad7e3;background:linear-gradient(#e5ecf3 1px,transparent 1px) 0 0/100% 33.333%}.bars button{border:none;padding:0;flex:1;background:#2679a3;min-width:0;border-radius:5px 5px 0 0}.bars button.active{background:#008575}.bars button:disabled{background:#adb8c2}.scroll{max-height:290px;overflow:auto}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid #edf1f5}th{position:sticky;top:0;background:white}td:first-child,th:first-child{text-align:left}code{display:block;overflow-wrap:anywhere;padding:14px;background:#f1f6fb}dialog{max-width:min(410px,92vw);border:0;border-radius:16px;color:inherit;padding:24px}dialog::backdrop{background:#142f4977}footer{margin:20px 0}#report{padding:10px 0;color:#086953;font-weight:600}summary{padding:10px 0}#error{color:#a83321}@media(max-width:700px){main{padding:12px}section{padding:14px}.grid{grid-template-columns:1fr 1fr;gap:7px}.grid div{padding:9px}small{font-size:13px}.bars{gap:2px}button,select{padding:8px 10px}td,th{font-size:13px;padding:6px}h2{font-size:17px}}`
-function render9({day,now,expiry,paused,start,rows},nonce){
+function render9({devices,day,now,expiry,paused,start,rows},nonce){
  const data=Array.from({length:30},(_,i)=>{
   const dt=day-(29-i)*DAY,row=rows.find(x=>x.dt===dt)
   return {date:new Date(dt).toISOString().slice(5,10).replace('-','/'),n:row?.n||0,cost:(row?.spent||0)/1e6,known:dt>=start||!!row}
@@ -143,6 +220,7 @@ function render9({day,now,expiry,paused,start,rows},nonce){
  const label={0:'用量正常',50:'已達 50% · 留意用量',70:'已達 70% · 接近上限',80:'已達 80% · 停止受理'}[level]
  return `<div class="row" style="margin:20px 0 12px"><h1>AI 使用統計</h1><button id="refresh">重新整理</button></div>
  <div class="row"><small>台灣時間 ${clock(now)} 更新 · 每日 08:00 重置</small><mark class="${paused?'high':''}">${paused?'已手動暫停':level===80?'今日預算用完':'已開放問答'}</mark></div>
+ ${devices.some(d=>d.expires-now<=7*DAY)?'<p role="alert" class="warn" style="padding:12px;border-radius:8px">有裝置將於 7 天內到期，<a href="#devices">前往延長授權</a></p>':''}
  <section><div class="row"><h2>今日全站用量</h2><mark role="status" class="${level>=70?'high':level?'warn':''}">${label}</mark></div>
  <div class="grid"><div><small>問答次數</small><b>${fmt(n)}</b></div><div><small>已用 Neurons</small><b>${fmt(cost)}</b></div><div><small>本站剩餘額度</small><b>${fmt(left)}</b></div><div><small>預估還可問</small><b>${paused||!left?'0':avg?'約 '+fmt(Math.floor(left/avg)):'待估算'}</b></div></div>
  <div class="row"><strong>已用每日免費額度的 ${fmt(pct)}%</strong><small>平均每次 ${n?fmt(avg):'—'} Neurons</small></div>
@@ -154,7 +232,13 @@ function render9({day,now,expiry,paused,start,rows},nonce){
  <details><summary>查看每日明細</summary><div class="scroll"><table><thead><tr><th>日期</th><th>次數</th><th>Neurons</th><th>每次平均</th></tr></thead><tbody id="days"></tbody></table></div></details>
  <small>每個統計日從上午 8 點開始，含今天。灰色代表尚無紀錄，不列入平均。僅保留近 30 天的每日彙總。</small></section>
  <section><div class="row"><div><h2>公開 AI 問答</h2><small>暫停只影響新提問，搜尋與文件閱讀照常開放。</small></div><button id="switch" class="${paused?'go':'stop'}">${paused?'恢復':'暫停'} AI 問答</button></div><p id="error" role="alert"></p></section>
- <footer>管理授權最晚至 ${clock(expiry)} <button id="logout">撤銷此瀏覽器授權</button></footer>
+ <section id="devices"><div class="row"><h2>裝置管理</h2><mark>已授權 ${devices.length} / 3 台</mark></div>
+ <small>每個瀏覽器分開計算。延長後從現在起算 30 天，撤銷後即無法再次存取。</small>
+ ${devices.map(d=>`<div class="row device"><div><b>${d.name.replace(/[&<>"']/g,'')} ${d.current?' · 本機':''}</b><br><small>到期 ${clock(d.expires)}</small> ${d.expires-now<=7*DAY?'<mark class="warn">剩 '+Math.ceil((d.expires-now)/DAY)+' 天</mark>':''}</div><div><button data-act="renew" data-id="${d.id}">延長 30 天</button> <button data-act="${d.current?'logout':'revoke'}" data-id="${d.id}" style="color:#ac3022">撤銷</button></div></div>`).join('')}
+ ${devices.length>=3?'<p>已達 3 台上限。請先撤銷一台再配對。</p>':`<h2>核准新裝置</h2><p><small>新裝置開啟 <a href="/api/admin">本頁網址</a> 取得配對碼，有效 5 分鐘。只核准自己持有的裝置。</small></p>
+ <div class="row pair"><label>裝置名稱<input id="name" maxlength="22" placeholder="例如 我的手機"></label><label>一次性配對碼<input id="pin" maxlength="18" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label><button class="go" id="approve">核准裝置</button></div>`}
+ <p id="notice" role="status"></p></section>
+ <footer>V0.7.2 · 本機管理授權至 ${clock(expiry)}（台灣時間）</footer>
  <dialog><h2 id="confirm"></h2><p id="note"></p><div class="row" style="margin-top:20px"><button id="cancel">取消</button><button id="apply" class="stop">確認</button></div></dialog>
  <script nonce="${nonce}">
  const data=${JSON.stringify(data)},paused=${!!paused},el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:3})
@@ -181,24 +265,42 @@ function render9({day,now,expiry,paused,start,rows},nonce){
  const modal=document.querySelector('dialog')
  el('refresh').onclick=()=>location.reload()
  el('cancel').onclick=()=>modal.close()
- function change(logout){
-  el('confirm').textContent=logout?'撤銷管理授權？':paused?'恢復公開 AI 問答？':'暫停公開 AI 問答？'
-  el('note').textContent=logout?'下次需從 Cloudflare D1 重新核准。':paused?'恢復後仍會套用個人及全站限額。':'所有訪客將暫時無法提出新問題，直到手動恢復。'
-  el('apply').textContent=logout?'確認撤銷':paused?'確認恢復':'確認暫停'
-  el('apply').className=paused&&!logout?'go':'stop'
-  modal.showModal()
-  el('apply').onclick=async()=>{
-   el('apply').disabled=true
-   try{
-    const res=await fetch('/api/admin/state',{method:'POST',headers:{'X-Admin-Action':'1','Content-Type':'application/json'},body:JSON.stringify(logout?{action:'logout'}:{paused:!paused})})
-    if(!res.ok&&res.status!==403)throw Error()
-    location.reload()
-   }catch{modal.close();el('error').textContent='更新失敗，請重新整理確認目前狀態。';el('apply').disabled=false}
-  }
+ const notice=el('notice')
+ notice.textContent=sessionStorage.getItem('notice')||''
+ sessionStorage.removeItem('notice')
+ async function change(payload,message){
+  el('apply').disabled=true;notice.textContent=''
+  try{
+   const res=await fetch('/api/admin/state',{method:'POST',headers:{'X-Admin-Action':'1','Content-Type':'application/json'},body:JSON.stringify(payload)})
+   if(res.status===403){location.reload();return}
+   if(!res.ok){
+    const b=await res.json()
+    throw Error(b.error==='full'?'已達 3 台上限。':b.error==='invalid'?'配對碼不正確、已使用或已過期。':'更新失敗，請重新整理後再試。')
+   }
+   if(message){sessionStorage.setItem('notice',message);location.hash='devices'}
+   location.reload()
+  }catch(e){modal.close();notice.textContent=el('error').textContent=e.message;el('apply').disabled=false}
  }
- el('logout').onclick=()=>change(true);el('switch').onclick=()=>change(false)
+ function confirmAction(title,note,label,run,safe=false){
+  el('confirm').textContent=title;el('note').textContent=note;el('apply').textContent=label
+  el('apply').className=safe?'go':'stop';el('apply').onclick=run;modal.showModal()
+ }
+ el('switch').onclick=()=>confirmAction(paused?'恢復公開 AI 問答？':'暫停公開 AI 問答？',paused?'恢復後仍會套用個人及全站限額。':'訪客將暫時無法提出新問題，直到手動恢復。',paused?'確認恢復':'確認暫停',()=>change({paused:!paused}),paused)
+ if(el('approve'))el('approve').onclick=()=>{
+  const name=el('name').value.trim(),code=el('pin').value.toUpperCase().replace(/[ -]/g,'')
+  if(!/^[\\p{L}\\p{N} _.-]{1,22}$/u.test(name)||!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){notice.textContent='請輸入裝置名稱（中英文、數字或空格）與 12 碼配對碼。';return}
+  confirmAction('核准「'+name+'」？','這台裝置將可查看統計、管理其他裝置及暫停問答。請確認配對碼來自自己的裝置。','確認核准',()=>change({action:'approve',code,name},'已核准 '+name),true)
+ }
+ document.querySelectorAll('[data-act]').forEach(btn=>btn.onclick=()=>{
+  const {id,act:action}=btn.dataset,name=btn.closest('.device').querySelector('b').textContent
+  if(action==='renew'){btn.disabled=true;change({action,id},name+' 已延長至 30 天後').finally(()=>btn.disabled=false);return}
+  confirmAction('撤銷「'+name+'」？',action==='logout'?'本機即將登出。如果沒有其他已授權裝置，須從 Cloudflare D1 復原。':'此裝置將失去管理權限，需重新配對。','確認撤銷',()=>change({action,id},action==='logout'?'':'已撤銷 '+name))
+ })
+ async function verifySession(){if(document.hidden)return;try{const res=await fetch('/api/admin/state',{method:'POST',headers:{'X-Admin-Action':'1','Content-Type':'application/json'},body:'{"action":"check"}'});if(res.status===403||!(await res.json()).active)location.reload()}catch{}}
+ document.addEventListener('visibilitychange',verifySession)
+ setInterval(verifySession,60000)
  window.onpageshow=e=>{if(e.persisted)location.reload()}
- setInterval(()=>{if(!document.hidden&&!modal.open){sessionStorage.setItem('stats9',JSON.stringify([el('period').value,el('metric').value,document.querySelector('details').open]));location.reload()}},120000)
+ setInterval(()=>{if(!document.hidden&&!modal.open&&!el("pin")?.value&&!el("name")?.value){sessionStorage.setItem('stats9',JSON.stringify([el('period').value,el('metric').value,document.querySelector('details').open]));location.reload()}},120000)
  const state=sessionStorage.getItem('stats9')
  if(state){sessionStorage.removeItem('stats9');const [p,m,open]=JSON.parse(state);el('period').value=p;el('metric').value=m;document.querySelector('details').open=open;draw()}
  </script>`
