@@ -139,7 +139,7 @@ async function askAI(x,cond='',skip=false,replay=null){
  const data=await res.json();if(id!==ticket)return
  if(Number.isInteger(data.remaining))auth.textContent=limits+' · 今日剩餘 '+data.remaining+' 次'
  if(!res.ok){
-  status.textContent=({minute:'最近 60 秒已提問 3 次，請稍後再試。',daily:'今日個人額度已用完，台灣時間上午 8 點重置。',budget:'全站今日 AI 預算不足，請在上午 8 點重置後再試。',provider:'平台免費額度不足，請稍後再試。',verify:'驗證失敗或已逾時，請重新預覽。'}[data.error]||'問答暫時無法使用。')+' 問題已保留，可繼續搜尋。'
+  status.textContent=({paused:'AI 問答已由管理員暫停，請稍後再試。',minute:'最近 60 秒已提問 3 次，請稍後再試。',daily:'今日個人額度已用完，台灣時間上午 8 點重置。',budget:'全站今日 AI 預算不足，請在上午 8 點重置後再試。',provider:'平台免費額度不足，請稍後再試。',verify:'驗證失敗或已逾時，請重新預覽。'}[data.error]||'問答暫時無法使用。')+' 問題已保留，可繼續搜尋。'
   return
  }
  if(!data.answer)throw Error()
