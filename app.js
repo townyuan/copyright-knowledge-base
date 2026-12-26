@@ -57,7 +57,7 @@ function originalBadge(id){
 }
 function alertLaw(k){return /^L(91|91-1|100|117|98|98-1)$/.test(k)?'<div class="notice">此條涉及尚未施行的修正或刪除，適用前請核對<a target="_blank" rel="noopener" href="https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=J0070017">修正前條文 ↗</a>。</div>':''}
 function label(k){return k[0]=='L'?D[k].t+'　'+(short[k]||''):short[k]||D[k].t}
-function ref(k,category){return '<button class="ref '+(k==key?'on':'')+'" data-k="'+k+'"><span class="tag">'+(typeof category==='string'?category:types[k[0]])+'</span><span class="grow">'+label(k)+'</span>'+(k[0]=='G'?D[k].g:'')+' →</button>'}
+function ref(k,category,showPage=true){return '<button class="ref '+(k==key?'on':'')+'" data-k="'+k+'"><span class="tag">'+(typeof category==='string'?category:types[k[0]])+'</span><span class="grow">'+label(k)+'</span>'+(showPage&&k[0]=='G'?D[k].g:'')+' →</button>'}
 function draw(){render53();
  $('#segments').textContent=query&&!number()&&method!==1?(detected52.length?'辨識線索　'+detected52.map(([title,v])=>v+' → '+title).join('、')+'　｜　':'')+'斷詞　'+tokens51.slice(0,7).join('、')+(focus51.length?'　｜　相關概念　'+focus51.join('、'):''):'';
 
@@ -277,7 +277,7 @@ function source51(id){
  return '<a class="src51" target="_blank" rel="noopener noreferrer" title="'+d.u+'" href="'+d.u+'">'+label+' ↗</a>'
 }
 function links51(){
- for(let item of document.querySelectorAll('#list [data-k],.text [data-k],#grid [data-pick]')){
+ for(let item of document.querySelectorAll('main:not(.reading) #list .hit[data-k],.text [data-k],#grid [data-pick]')){
  let id=item.dataset.k||item.dataset.pick;if(!D[id]||item.nextElementSibling?.classList.contains('src51'))continue
  item.insertAdjacentHTML('afterend',source51(id))
  }
@@ -676,7 +676,7 @@ function chip53(k){
 }
 function group53(arr){
  let primary=arr.find(k=>/^L\d/.test(k))
- return arr.map(k=>ref(k,/^L\d/.test(k)?k===primary?'主要法條':'補充法條':types[k[0]])).join('')
+ return arr.map(k=>ref(k,/^L\d/.test(k)?k===primary?'主要法條':'補充法條':types[k[0]],false)).join('')
 }
 function render53(){confidence55();
  $('#scope53').innerHTML=[['LGS','全部'],['L','法律'],['G','指引'],['S','函釋']].map(([k,t])=>'<button data-src="'+k+'" aria-pressed="'+(k==='LGS'?sources53===k:sources53!=='LGS'&&sources53.includes(k))+'">'+t+'</button>').join('')+'<small>可複選</small>'
