@@ -77,7 +77,7 @@ function loadWidget(){
  return loader??=new Promise((ok,no)=>{
   const s=document.createElement('script')
   s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-  s.onload=()=>window.turnstile.ready(ok)
+  s.onload=()=>window.turnstile?ok():s.onerror()
   s.onerror=()=>{loader=null;s.remove();no()}
   document.head.append(s)
  })
@@ -98,7 +98,7 @@ function approve7(asked,body){
  loadWidget().then(()=>{
   if(!live)return
   msg.textContent='請完成驗證後送出'
-  widget=window.turnstile.render(box,{sitekey:'0x4AAAAAAHC9b1p-o-y7A3edng',action:'copyright_ask',size:confirm7.clientWidth<350?'compact':'normal',
+  widget=window.turnstile.render(box,{sitekey:'0x4AAAAAAHC9b1p-o-y7A3ed',action:'copyright_ask',size:confirm7.clientWidth<350?'compact':'normal',
    callback:token=>{if(live){body.token=token;action.disabled=false;msg.textContent='驗證完成 · 確認送出才會使用額度'}},
    'error-callback':fail,'expired-callback':fail,'timeout-callback':fail})
  }).catch(fail)
