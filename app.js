@@ -78,6 +78,10 @@ function highlight(){
  for(let el of a){let s=el.data,low=s.toLowerCase(),hits=[];for(let term of new Set([...words(),...Object.values(ranks).flatMap(r=>r.hits)])){let j=0;while((j=low.indexOf(term,j))>=0){hits.push([j,j+term.length]);j+=term.length}}
  if(!hits.length)continue;let start=0,f=document.createDocumentFragment();for(let [j,end] of hits.sort((a,b)=>a[0]-b[0])){if(j<start)continue;let m=document.createElement('mark');m.textContent=s.slice(j,end);f.append(s.slice(start,j),m);start=end}f.append(s.slice(start));el.replaceWith(f)}
 }
+function articleHeading(k){
+ const title=D[k].t+(k[0]=='L'&&short[k]?'　'+short[k]:'')
+ return '<small>'+D[k].g+'</small><h2>'+title+'</h2>'+netButton55(k)
+}
 function plainBlock(k){return (plain[k]?'<details open><summary>白話摘要</summary><p>'+plain[k]+'</p></details>':'')}
 function show(k,focus=false){links51();
  key=k;let d=D[k],kind=k?.[0];main.classList.toggle('detail',!!(focus&&d&&small()));
@@ -89,7 +93,7 @@ function show(k,focus=false){links51();
  let head='<div class="row"><span class="tag">'+types[kind]+'</span><b>'+names[kind]+'</b></div><small>'+info+'</small>';
  let warn=kind=='L'&&/^L(91|91-1|100|117|98|98-1)$/.test(k)?'<div class="notice">本條涉及尚未施行的修正或刪除，請先核對<a target="_blank" href="https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=J0070017">修正前條文 ↗</a>。</div>':'';
  if(reading){
- area.innerHTML=head+keys.filter(j=>j[0]==doc).map(j=>'<section id="sec'+j+'" class="'+(j==k?'current':'')+'"><small>'+D[j].g+'</small><h2>'+D[j].t+(j[0]=='L'&&short[j]?'　'+short[j]:'')+'</h2>'+netButton55(j)+alertLaw(j)+plainBlock(j)+D[j].h+'</section>').join('');
+ area.innerHTML=head+keys.filter(j=>j[0]==doc).map(j=>'<section id="sec'+j+'" class="'+(j==k?'current':'')+'">'+articleHeading(j)+alertLaw(j)+plainBlock(j)+D[j].h+'</section>').join('');
  }else{
  let rel=active>=0&&!mode?refs(active).filter(j=>j!=key):[]
  let supp=(pairs53[k]||[]).filter(inScope).filter(j=>!rel.includes(j))
@@ -98,7 +102,7 @@ function show(k,focus=false){links51();
  if(role)head+='<div><span class="law53 first53">'+role+'</span><small>依本次查詢分類，請核對原文</small></div>'
  }
  
- area.innerHTML=head+'<h2>'+d.t+(kind=='L'&&short[k]?'　'+short[k]:'')+'</h2>' +'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px">'+netButton55(k)+'<small>'+d.g+'</small></div>'+warn+plainBlock(k)+(k=='G13'?'<p>選擇附錄問題</p>'+ref('G14')+ref('G15'):d.h)+(supp.length?'<div class="sub"><small>補充法條 · 與本條相關</small>'+supp.map(j=>ref(j,'補充')).join('')+'</div>':'')+(rel.length?'<div class="sub"><small>本題其他依據</small>'+rel.map(ref).join('')+'</div>':'')}
+ area.innerHTML=head+'<div style="margin-top:16px">'+articleHeading(k)+'</div>'+warn+plainBlock(k)+(k=='G13'?'<p>選擇附錄問題</p>'+ref('G14')+ref('G15'):d.h)+(supp.length?'<div class="sub"><small>補充法條 · 與本條相關</small>'+supp.map(j=>ref(j,'補充')).join('')+'</div>':'')+(rel.length?'<div class="sub"><small>本題其他依據</small>'+rel.map(j=>ref(j,undefined,false)).join('')+'</div>':'')}
  links51();highlight();sizeLastSection();if(reading&&k!=keys.find(j=>j[0]==doc))jump($('#sec'+k));
 }
 // Keep the single official link and toolbar actions tied to the visible section.
@@ -803,6 +807,19 @@ main.addEventListener('click',e=>{
 })
 $('#qa').addEventListener('click',()=>history.replaceState(null,'','#/search'))
 $('#read').addEventListener('click',()=>history.replaceState(null,'','#/documents/'+(key||'L')))
+function linkHome(){
+ const logo=$('header > svg'),title=$('header > h1')
+ const home=document.createElement('a')
+ home.href='/'
+ home.setAttribute('aria-label',title.textContent+' 首頁')
+ home.style.cssText='display:flex;align-items:center;gap:inherit;color:inherit;text-decoration:none'
+ const style=document.createElement('style')
+ style.textContent='@media(max-width:830px){header a > svg{display:block;width:29px}}'
+ document.head.append(style)
+ logo.before(home)
+ home.append(logo,title)
+}
+linkHome()
 function navigate7(){
  const parts=location.hash.split('/')
  if(parts[0]!='#')return
