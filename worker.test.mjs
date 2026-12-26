@@ -14,7 +14,7 @@ test('anonymous AI protection, SQLite admission and accounting',async t=>{
  Date.now=()=>time
  global.fetch=async(url,o)=>Response.json({success:o.body.get('response')!=='invalid',hostname:host,action:'copyright_ask'})
  const DB={
-  prepare(sql){return {sql,bind(...args){this.args=args;return this},run(){return DB.batch([this])}}},
+  prepare(sql){return {sql,bind(...args){this.args=args;return this},run(){return DB.batch([this]).then(rows=>rows[0])}}},
   async batch(q){
    const p=spawnSync('python3',['-c',`
 import json,sqlite3,sys
@@ -51,4 +51,30 @@ print(json.dumps(results))`,join(dir,'test.db')],{input:JSON.stringify(q)})
  assert.equal(count,10)
  time+=86400000
  assert.equal(await ask(),9)
+ const request=(key='',body,source=origin)=>worker.fetch(new Request(origin+'/api/admin'+(body?'/state':''),{method:body?'POST':'GET',headers:{cookie:key,origin:source,'X-Admin-Action':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}),env)
+ const gate=await request()
+ assert.equal(gate.status,403)
+ const cookie=gate.headers.get('set-cookie').split(';')[0]
+ const text=await gate.text()
+ assert.ok(!text.includes('今日全站用量'))
+ const fp=text.match(/<code>([0-9a-f]{64})<\/code>/)[1]
+ await DB.prepare('INSERT INTO owner9 VALUES(1,?,?)').bind(fp,time+30*86400000).run()
+ assert.equal((await request('bad',{paused:true})).status,403)
+ assert.equal((await request(cookie,{paused:true},'https://example.com')).status,403)
+ assert.equal((await request(cookie,{paused:true})).status,200)
+ assert.equal(await ask(),'paused')
+ assert.equal(count,11)
+ assert.equal((await request(cookie,{paused:false})).status,200)
+ assert.equal(await ask(),8)
+ for(const [used,msg] of [[5000,'已達 50%'],[7000,'已達 70%'],[8000,'已達 80%']]){
+  await DB.prepare('UPDATE calls SET cost=? WHERE dt=?').bind(used*500000,time-time%86400000).run()
+  const page=await request(cookie)
+  assert.equal(page.status,200)
+  assert.ok((await page.text()).includes(msg))
+ }
+ time+=86400000
+ assert.equal(await ask(),9)
+ assert.equal((await DB.batch([DB.prepare('select count(*) n from totals9')]))[0].results[0].n,1)
+ assert.equal((await request(cookie,{action:'logout'})).status,200)
+ assert.equal((await request(cookie)).status,403)
 })
