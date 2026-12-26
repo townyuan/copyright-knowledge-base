@@ -80,6 +80,7 @@ async function checkUser(){
  signed=false;auth.textContent='確認登入狀態…';userArea.replaceChildren()
  try{
   const response=await fetch('/api/session',{cache:'no-store'})
+  if(response.status===503){auth.textContent='AI 登入尚未開通。可在本機預覽問題和法源，不會傳送或計費。';return}
   if(!response.ok)throw Error()
   const data=await response.json()
   if(seq!==authEpoch)return
@@ -96,8 +97,12 @@ async function checkUser(){
 }
 function approve7(asked,body){
  confirmText.textContent=asked+'\n\n'+body.docs.map((x,i)=>'['+(i+1)+'] '+x).join('\n\n')
+ const action=confirm7.querySelector('.fill60')
+ action.hidden=!signed;action.style.display=signed?'':'none'
+ confirm7.querySelector('b').textContent=signed?'確認送出內容':'本機預覽 · 尚未送出'
+ confirm7.querySelector('small').textContent=signed?'確認後會把問題及以下法源送至 Cloudflare Workers AI，附上回答格式要求，並使用免費額度。':'登入後才能請 AI 回答。以下是本機搜尋選出的法源與送出內容，未使用 AI 額度。'
  confirm7.returnValue='';confirm7.showModal()
- return new Promise(resolve=>confirm7.addEventListener('close',()=>resolve(confirm7.returnValue==='ok'),{once:true}))
+ return new Promise(resolve=>confirm7.addEventListener('close',()=>resolve(signed&&confirm7.returnValue==='ok'),{once:true}))
 }
 window.askLaw7=k=>{
  if(busy)return
@@ -106,7 +111,7 @@ window.askLaw7=k=>{
 a.addEventListener('close',()=>{if(location.hash==='#/ai')history.replaceState(null,'',reading?'#/documents/'+(key||'L'):'#/search')})
 
 async function askAI(x,cond='',skip=false,replay=null){
- if(busy||!x)return; if(!signed){status.textContent='請先登入，輸入的問題仍會保留。';return}
+ if(busy||!x)return; 
  if(Date.now()<halt){status.textContent='免費額度或頻率受限，請先返回本機查詢。';return}
  let id=++ticket;el('ver').disabled=q.readOnly=busy=send.disabled=true;status.textContent='正在本機比對三份文件…'
  const full=replay?.full??((prev?prev.slice(-205)+'。追問：':'')+x)
@@ -120,6 +125,7 @@ async function askAI(x,cond='',skip=false,replay=null){
  for(const v of [...Object.keys(ask[3]),'先看一般回答']){let b=document.createElement('button');b.textContent=v;b.onclick=()=>askAI(q.value.trim(),v==='先看一般回答'?'':v,true);status.lastChild.append(b)}return}
  if(lawKey)found.splice(0,found.length,...[...new Set([lawKey,...found])].slice(0,3));if(!found.length){status.textContent='查無足夠法源，未呼叫 AI。請加上使用方式或權利類型。';return}
  const asked=(full+(cond?'。條件：'+cond:'')).slice(-450)
+ if(!signed){status.textContent='僅供預覽，未送出。'}
  const ver=+el('ver').value
  const {ids,body}=qaPack(asked,found,ver)
  if(!await approve7(asked,body)||id!==ticket){status.textContent='未送出。';return}
