@@ -26,7 +26,7 @@ Cloudflare 代理將 ai-copyright.townyuan.tw/api/* 導向 Worker，GitHub Pages
 
 [官方法規](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0070017) · [BGE](https://huggingface.co/BAAI/bge-small-zh-v1.5) · [ONNX 版本](https://huggingface.co/Xenova/bge-small-zh-v1.5) · [ONNX Runtime](https://github.com/microsoft/onnxruntime) · [Workers AI 額度](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 
-## 管理儀表板 V0.7.2
+## 管理儀表板 V0.7.3
 
 [管理入口](https://ai-copyright.townyuan.tw/api/admin) 限本人使用，同時最多核准 3 個瀏覽器設定檔。每台可查看統計、開關 AI、核准、續期及撤銷其他裝置。僅使用個人裝置。瀏覽器透過 HttpOnly Cookie 辨識，伺服器在每次管理操作核驗授權。
 
@@ -35,9 +35,19 @@ Cloudflare 代理將 ai-copyright.townyuan.tw/api/* 導向 Worker，GitHub Pages
 3. 回到新裝置，保持頁面在前景，約 5 秒自動載入。若已滿 3 台，先撤銷不再使用的裝置。
 4. 每台有效 30 天。最後 7 天在儀表板顯示提醒，按「延長 30 天」從操作當下重算。撤銷後伺服器立即拒絕後續管理操作，已開啟的頁面在切回或定期驗證時更新。遺失裝置要立即撤銷。清除 Cookie 後需重新配對。
 
-### 所有裝置失效時復原
+### 預先設定授權復原
 
-在本人新瀏覽器的管理入口展開「所有裝置皆已到期？」。在 Cloudflare D1 資料庫 copyright-public-quota 主控台，將下行占位文字換成自己當前瀏覽器的 64 位十六進位識別碼，執行後重新整理。只在沒有有效裝置時使用。請勿使用他人提供的識別碼。
+在仍有有效授權時，以自己的瀏覽器開啟[授權復原](https://ai-copyright.townyuan.tw/api/admin#recovery)。選「設定 Google Authenticator」，在手機 App 掃描 QR Code 或以時間型手動金鑰新增帳項。在 10 分鐘內輸入當前 6 位動態碼並確認，將 10 組一次性備用碼保存在手機以外的安全位置。請勿傳送 QR Code、金鑰、動態碼或備用碼給他人。未驗證完成前不能自助復原。
+
+當所有裝置皆到期或撤銷後，開啟相同入口，以未重複使用的動態碼或未使用的備用復原碼擇一驗證，新裝置取得 30 天管理權限。若仍有有效裝置，使用裝置配對。動態碼每 30 秒更新，可接受相鄰一個時段。請開啟手機自動校時。驗證嘗試依類型分開限制，15 分鐘內最多 8 次。
+
+更換手機或備用碼不足時，從已授權的管理頁重新設定。需目前的動態碼或一組備用碼。若選備用碼，開始重設即消耗一組。新驗證器確認後舊的驗證器與備用碼全部失效。請至少留一組備用碼供重設。
+
+Worker 需要原有 SESSIONS KV 繫結，分開存放 AES-GCM 包裝金鑰與 D1 加密資料。D1 僅保留備用碼摘要。請勿移除該繫結、開啟請求內容記錄或將任何實際憑證寫入儲存庫。QR Code 在瀏覽器內產生。
+
+### 未設定或遺失所有復原憑證時的後台復原
+
+在本人新瀏覽器的管理入口展開「尚未設定或遺失所有復原方式」。在 Cloudflare D1 資料庫 copyright-public-quota 主控台，將下行占位文字換成自己當前瀏覽器的 64 位十六進位識別碼，執行後重新整理。只在沒有有效裝置時使用。請勿使用他人提供的識別碼。
 
 ```sql
 INSERT OR REPLACE INTO devices10(id,fingerprint,name,expires)
