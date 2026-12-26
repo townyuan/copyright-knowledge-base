@@ -25,3 +25,17 @@ Cloudflare 代理將 ai-copyright.townyuan.tw/api/* 導向 Worker，GitHub Pages
 ## 資源
 
 [官方法規](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0070017) · [BGE](https://huggingface.co/BAAI/bge-small-zh-v1.5) · [ONNX 版本](https://huggingface.co/Xenova/bge-small-zh-v1.5) · [ONNX Runtime](https://github.com/microsoft/onnxruntime) · [Workers AI 額度](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
+## 管理儀表板
+
+[管理入口](https://ai-copyright.townyuan.tw/api/admin) 由 Worker 直接提供。只有核准的瀏覽器能讀取統計與切換問答。授權同時限一個瀏覽器設定檔，有效期最長 30 天。請使用私人裝置。不要把 Cloudflare 權限分享給其他人。撤銷後需重新授權。
+
+更換瀏覽器或到期後，開啟管理入口並展開識別碼。在 Cloudflare 的 D1 資料庫 copyright-public-quota 主控台，將下行的占位文字換成自己當前瀏覽器畫面上的 64 位十六進位識別碼，執行後重新整理管理入口。此動作會取代先前授權。若 Cookie 曾建立一段時間，先清除該站 __Host-cpadmin Cookie 再重開管理頁。絕對不要核准別人提供的識別碼。
+
+```sql
+INSERT OR REPLACE INTO owner9(slot,fingerprint,expires) VALUES(1,'YOUR_BROWSER_FINGERPRINT',(unixepoch()+2592000)*1000);
+```
+
+若裝置遺失，可在同一個主控台執行 `DELETE FROM owner9 WHERE slot=1;` 撤銷管理權。儀表板不會顯示問題、回答或網路位址。
+
+每兩分鐘在畫面可見時更新，警示用量為本站 5,000、7,000、8,000 Neurons，在管理頁內顯示。近 7／30 天含今日。每次通過驗證的提問會將前天以前的記錄轉為每日總數，並清理超過 30 天的彙總。暫停設定持續生效至手動恢復。個人計次與預算僅在通過驗證並成功預留時扣除。
