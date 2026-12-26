@@ -1,6 +1,6 @@
 ;(()=>{
 const el=n=>document.getElementById(n+'60'),a=el('ai'),t=el('thread'),q=el('q'),panel=el('docs'),send=el('send'),status=el('status'),right=el('right')
-let texts=[];let prev='',used=0,busy=false,ticket=0,halt=0,turns=[],controller
+let texts=[];let prev='',used=0,busy=false,ticket=0,turns=[],controller
 const title=k=>({L:'著作權法',G:'智慧局指引',S:'智慧局函釋'}[k[0]]+D[k].t)
 function qaPack(q,ks,phase=5){
  let ids=ks.slice(0,3)
@@ -66,43 +66,48 @@ function lookup(x,c='',m=2){
 a.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!busy&&b.hasAttribute('data-eg')){q.value=b.textContent;q.focus()}if(b.hasAttribute('data-ref'))display(+b.dataset.turn,+b.dataset.ref)}
 $('#help').onclick=()=>document.querySelector('dialog:not([id])').showModal();
 const auth=el('auth'),userArea=el('user'),confirm7=el('confirm'),confirmText=el('toSend')
-let signed=false,googleLoaded,lawKey='',authEpoch=0
-const post=(url,body)=>fetch('/api/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-function markIn(){
- signed=true;auth.textContent='個人帳號已登入';userArea.innerHTML='<button id="logout60">登出</button>'
- el('logout').onclick=async()=>{
-  try{const r=await post('logout',{});if(!r.ok)throw Error();resetAI();signed=false;window.google?.accounts.id.disableAutoSelect();checkUser()}
-  catch{auth.textContent='登出失敗，請重試'}
- }
+let lawKey='',loader
+const limits='免登入 · 每日 10 次、每 60 秒 3 次 · 台灣時間 08:00 重置'
+function checkUser(){
+ auth.textContent=limits
+ fetch('/api/session',{cache:'no-store'}).catch(()=>{})
 }
-async function checkUser(){
- const seq=++authEpoch
- signed=false;auth.textContent='確認登入狀態…';userArea.replaceChildren()
- try{
-  const response=await fetch('/api/session',{cache:'no-store'})
-  if(response.status===503){auth.textContent='AI 登入尚未開通。可在本機預覽問題和法源，不會傳送或計費。';return}
-  if(!response.ok)throw Error()
-  const data=await response.json()
-  if(seq!==authEpoch)return
-  if(data.loggedIn){markIn();return}
-  auth.textContent='僅限已授權的 Google 帳號。登入效期 30 天。'
-  await(googleLoaded??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=no;document.head.append(s)}))
-  if(seq!==authEpoch)return
-  google.accounts.id.initialize({client_id:data.client,nonce:data.nonce,auto_select:false,callback:async({credential})=>{
-   try{const r=await post('login',{credential});if(!r.ok)throw Error();markIn();q.focus();status.textContent='已登入，請確認問題後送出。'}
-   catch{status.textContent='帳號未獲授權或驗證逾時，請重新登入。';checkUser()}
-  }})
-  google.accounts.id.renderButton(userArea,{theme:'outline',size:'medium',text:'signin_with',locale:'zh_TW'})
- }catch{googleLoaded=null;auth.textContent='無法連線至登入服務，仍可查詢本機文件。';userArea.innerHTML='<button id="retry60">重新連線</button>';el('retry').onclick=checkUser}
+function loadWidget(){
+ if(window.turnstile)return Promise.resolve()
+ return loader??=new Promise((ok,no)=>{
+  const s=document.createElement('script')
+  s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  s.onload=()=>window.turnstile.ready(ok)
+  s.onerror=()=>{loader=null;s.remove();no()}
+  document.head.append(s)
+ })
 }
 function approve7(asked,body){
  confirmText.textContent=asked+'\n\n'+body.docs.map((x,i)=>'['+(i+1)+'] '+x).join('\n\n')
- const action=confirm7.querySelector('.fill60')
- action.hidden=!signed;action.style.display=signed?'':'none'
- confirm7.querySelector('b').textContent=signed?'確認送出內容':'本機預覽 · 尚未送出'
- confirm7.querySelector('small').textContent=signed?'確認後會把問題及以下法源送至 Cloudflare Workers AI，附上回答格式要求，並使用免費額度。':'登入後才能請 AI 回答。以下是本機搜尋選出的法源與送出內容，未使用 AI 額度。'
+ const action=confirm7.querySelector('.fill60'),box=document.createElement('div'),msg=document.createElement('small')
+ action.disabled=true
+ confirmText.style.maxHeight='34dvh'
+ confirmText.after(msg,box)
+ msg.textContent='正在載入 Cloudflare Turnstile…'
+ msg.setAttribute('role','status')
+ box.style.margin='10px auto'
+ confirm7.querySelector('small').textContent='確認後將問題與下方法源傳至 Cloudflare Workers AI，附上回答格式要求，計 1 次。請勿輸入個資或機密。同一瀏覽器或網路位址共用限額。'
  confirm7.returnValue='';confirm7.showModal()
- return new Promise(resolve=>confirm7.addEventListener('close',()=>resolve(signed&&confirm7.returnValue==='ok'),{once:true}))
+ let widget,live=true
+ const fail=()=>{action.disabled=true;delete body.token;msg.textContent='驗證未完成。請檢查網路或阻擋程式，再返回重新預覽。'}
+ loadWidget().then(()=>{
+  if(!live)return
+  msg.textContent='請完成驗證後送出'
+  widget=window.turnstile.render(box,{sitekey:'0x4AAAAAAHC9b1p-o-y7A3edng',action:'copyright_ask',size:confirm7.clientWidth<350?'compact':'normal',
+   callback:token=>{if(live){body.token=token;action.disabled=false;msg.textContent='驗證完成 · 確認送出才會使用額度'}},
+   'error-callback':fail,'expired-callback':fail,'timeout-callback':fail})
+ }).catch(fail)
+ return new Promise(resolve=>confirm7.addEventListener('close',()=>{
+  live=false
+  if(widget!=null)window.turnstile.remove(widget)
+  box.remove();msg.remove()
+  resolve(!!body.token&&confirm7.returnValue==='ok')
+ },{once:true}))
 }
 window.askLaw7=k=>{
  if(busy)return
@@ -112,7 +117,6 @@ a.addEventListener('close',()=>{if(location.hash==='#/ai')history.replaceState(n
 
 async function askAI(x,cond='',skip=false,replay=null){
  if(busy||!x)return; 
- if(Date.now()<halt){status.textContent='免費額度或頻率受限，請先返回本機查詢。';return}
  let id=++ticket;el('ver').disabled=q.readOnly=busy=send.disabled=true;status.textContent='正在本機比對三份文件…'
  const full=replay?.full??((prev?prev.slice(-205)+'。追問：':'')+x)
  try{
@@ -125,18 +129,19 @@ async function askAI(x,cond='',skip=false,replay=null){
  for(const v of [...Object.keys(ask[3]),'先看一般回答']){let b=document.createElement('button');b.textContent=v;b.onclick=()=>askAI(q.value.trim(),v==='先看一般回答'?'':v,true);status.lastChild.append(b)}return}
  if(lawKey)found.splice(0,found.length,...[...new Set([lawKey,...found])].slice(0,3));if(!found.length){status.textContent='查無足夠法源，未呼叫 AI。請加上使用方式或權利類型。';return}
  const asked=(full+(cond?'。條件：'+cond:'')).slice(-450)
- if(!signed){status.textContent='僅供預覽，未送出。'}
  const ver=+el('ver').value
  const {ids,body}=qaPack(asked,found,ver)
  if(!await approve7(asked,body)||id!==ticket){status.textContent='未送出。';return}
  status.textContent='已找到 '+ids.length+' 段資料，正在產生回答…'
  controller=new AbortController();const pending=controller;setTimeout(()=>pending.abort(),95000)
  const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal})
- if(res.status===401||res.status===403){checkUser();status.textContent='請重新登入，問題已保留。';return}
  if(id!==ticket)return
- if(res.status===429){halt=Date.now()+60000;status.textContent='已停止請求。頻率受限請稍後再試，若日額用完請等台灣時間上午 8 點重置。可返回本機搜尋。';return}
- if(!res.ok)throw Error()
  const data=await res.json();if(id!==ticket)return
+ if(Number.isInteger(data.remaining))auth.textContent=limits+' · 今日剩餘 '+data.remaining+' 次'
+ if(!res.ok){
+  status.textContent=({minute:'最近 60 秒已提問 3 次，請稍後再試。',daily:'今日個人額度已用完，台灣時間上午 8 點重置。',budget:'全站今日 AI 預算不足，請在上午 8 點重置後再試。',provider:'平台免費額度不足，請稍後再試。',verify:'驗證失敗或已逾時，請重新預覽。'}[data.error]||'問答暫時無法使用。')+' 問題已保留，可繼續搜尋。'
+  return
+ }
  if(!data.answer)throw Error()
  texts.push(body.docs)
  const flags=qaReview(data.answer,ids,asked)
