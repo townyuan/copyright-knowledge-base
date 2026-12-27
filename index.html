@@ -847,17 +847,26 @@ main{height:calc(100dvh - 72px);padding-top:18px;min-height:0}
   item.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.15"/></svg>')
  }
  function welcome(){
-  if(window!==parent||location.search==='?practice=1')return
+  const url=new URL(location.href)
+  if(window!==parent||url.searchParams.get('practice')==='1')return
+  const replay=url.searchParams.get('welcome')==='1'
+  if(replay){
+   url.searchParams.delete('welcome')
+   history.replaceState(history.state,'',url.href)
+  }
   const flag='copyright.welcome.v1'
-  let store
+  let seen=false,stored=false
   for(const type of ['localStorage','sessionStorage']){
    try{
-    if(window[type].getItem(flag))return
-    window[type].setItem(flag,'seen')
-    store=window[type];break
+    const store=window[type]
+    seen=!!store.getItem(flag)
+    if(!seen)store.setItem(flag,'seen')
+    stored=true
+    break
    }catch{}
   }
-  if(!store||location.hash&&!['#/search','#/'].includes(location.hash))return
+  if(!replay&&(seen||!stored))return
+  if(location.hash&&!['#/search','#/'].includes(location.hash))return
   const box=document.createElement('div'),wide=matchMedia('(min-width:831px)')
   box.id='hello30'
     box.innerHTML='<img alt="" src="'+cat+'"><div class="hi30"><strong>第一次來嗎？</strong><span>三步學會查法條。</span><button class="guide30">使用說明 <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div><button class="x30" aria-label="關閉提示"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4l12 12M4 16 16 4"/></svg></button>'
