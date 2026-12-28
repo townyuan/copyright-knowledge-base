@@ -1,7 +1,7 @@
 ;(()=>{
 const el=n=>document.getElementById(n+'60'),a=el('ai'),t=el('thread'),q=el('q'),panel=el('docs'),send=el('send'),status=el('status'),right=el('right')
 let texts=[];let prev='',used=0,busy=false,ticket=0,turns=[],controller
-const title=k=>({L:'著作權法',G:'智慧局指引',S:'智慧局函釋'}[k[0]]+D[k].t)
+const title=k=>cases81[k]?"智慧局函釋 "+cases81[k].no+" "+D[k].t:({L:'著作權法',G:'智慧局指引',S:'智慧局函釋'}[k[0]]+D[k].t)
 function qaPack(q,ks,phase=5){
  let ids=ks.slice(0,3)
  if(phase===0)return {ids,body:{q,docs:ids.map(k=>(title(k)+' '+D[k].raw).slice(0,620))}}
@@ -15,7 +15,15 @@ function qaPack(q,ks,phase=5){
  const name=title(k)+' '
  let text=D[k].raw
  if(k==='L37'&&!/集管|集體管理|伴唱|再公開|刑事|第七章/.test(q))text=text.split('有下列情形')[0]+'〔節錄〕'
- if(text.length>600){
+ if(cases81[k]&&text.length+name.length>620){
+ const pieces=text.split(/(?<=。)|(?=（[一二三四五六七八九十]+）)/).map(v=>v.trim()).filter(Boolean)
+ const terms=new Set(Array.from(q.matchAll(/(?=([一-鿿]{2}))/g),m=>m[1]))
+ let remaining=610-name.length,selected=[]
+ for(const p of pieces.map((v,i)=>({v,i,n:[...terms].filter(t=>v.includes(t)).length})).sort((a,b)=>b.n-a.n||a.i-b.i)){
+  if(p.v.length<=remaining){selected.push(p);remaining-=p.v.length+1}
+ }
+ if(selected.length)text='〔節錄〕'+selected.sort((a,b)=>a.i-b.i).map(p=>p.v).join('…')
+ }else if(text.length>600){
 
  const parts=text.split(/(?<=。) |(?= [一二三四五六七八九十]+、)/)
  const pairs=[...new Set(Array.from(q.matchAll(/(?=([一-鿿]{2}))/g),x=>x[1]))]
@@ -27,7 +35,7 @@ function qaPack(q,ks,phase=5){
  return (name+text).slice(0,620)
  })
  const hint=({L46:'交代準用限制與出處。',L15:'說明推定須因行使或利用而公開。',L26:'報酬、表演人及詞曲權利分開。',L11:'區分著作人與財產權人。',L12:'區分作者、財產權及出資人利用。',L29:'製作人身分不明則附條件。','L40-1':'明說須誰同意。','L26-1':'區分錄音與影片。'}[root]||'')
- return {ids,body:{q:q.slice(-328)+'\n答覆要求：只選直接適用的法源，順序不代表適用性。先正面回答所問，再寫必要要件與例外，保留原文主詞與否定方向。限80字附[序號]，不列項次、不延伸未問的行為或無關例外。'+hint,docs}}
+ return {ids,body:{q:q.slice(-310)+(cases81[root]?'（請就資料[1]函釋回答並標示[1]，不足請明說。）':'')+'\n答覆要求：只選直接適用的法源，順序不代表適用性。先正面回答所問，再寫必要要件與例外，保留原文主詞與否定方向。限80字附[序號]，不列項次、不延伸未問的行為或無關例外。'+hint,docs}}
 }
 function qaReview(answer,ids,q){
  const markers=Array.from(answer.matchAll(/\[([\d,，、 ]+)\]/g)).flatMap(m=>m[1].split(/[,，、]/).map(Number))
@@ -54,13 +62,14 @@ function display(i,j,open=true,brief=false){
 }
 function resetAI(){
  lawKey='';ticket++;controller?.abort();prev='';turns=[];texts=[];q.value='';el('ver').disabled=q.readOnly=busy=send.disabled=false;status.textContent='';send.textContent='預覽問題 ↑';right.classList.remove('open60')
- t.innerHTML='<small>詞曲版權　／　情境查詢</small><h2>想釐清哪一項權利？</h2><div class="aRow">'+['品牌付錢請自由音樂人寫廣告歌，沒簽歸屬條款，誰有版權？','用 AI 翻唱歌曲並上傳網路，會侵權嗎？','只有台灣的授權，能在日本發行嗎？'].map(x=>'<button data-eg>'+x+'</button>').join('')+'</div><p class="tip60">AI 可能漏掉例外或引錯法條。請點選 [1] 等標記核對原文，重大案件應另洽專業人士。</p>'
+ t.innerHTML='<small>著作權　／　情境查詢</small><h2>想釐清哪一項權利？</h2><div class="aRow">'+['用 AI 畫 Logo 可以商用嗎？','品牌付錢請自由音樂人寫廣告歌，沒簽歸屬條款，誰有版權？','用 AI 翻唱歌曲並上傳網路，會侵權嗎？','只有台灣的授權，能在日本發行嗎？'].map(x=>'<button data-eg>'+x+'</button>').join('')+'</div><p class="tip60">AI 可能漏掉例外或引錯法條。請點選 [1] 等標記核對原文，重大案件應另洽專業人士。</p>'
  panel.innerHTML='<h2>點選回答中的引用編號</h2>這裡會同步顯示著作權法、指引或函釋。<p>可切換白話摘要，或另開官方網站查證。</p>'
 }
 function lookup(x,c='',m=2){
  const old={reading,query,topic,method,expanded,sources53,answerQuery56,answer56}
  try{reading=false;query=x;topic=0;method=m;expanded=true;sources53='LGS';answerQuery56=x;answer56=c;filter()
- return {ids:results.slice(0,3),ask:ask56}}
+ const selected=Object.keys(cases81).find(k=>x.trim()===cases81[k].q[1]||new RegExp('(?:^|[^a-z0-9])'+cases81[k].no+'(?![a-z0-9])','i').test(x))
+ return {ids:(selected?[...new Set([selected,...results])]:results).slice(0,3),ask:ask56}}
  finally{({reading,query,topic,method,expanded,sources53,answerQuery56,answer56}=old);filter()}
 }
 a.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!busy&&b.hasAttribute('data-eg')){q.value=b.textContent;q.focus()}if(b.hasAttribute('data-ref'))display(+b.dataset.turn,+b.dataset.ref)}
@@ -117,7 +126,7 @@ a.addEventListener('close',()=>{if(location.hash==='#/ai')history.replaceState(n
 
 async function askAI(x,cond='',skip=false,replay=null){
  if(busy||!x)return; 
- let id=++ticket;el('ver').disabled=q.readOnly=busy=send.disabled=true;status.textContent='正在本機比對三份文件…'
+ let id=++ticket;el('ver').disabled=q.readOnly=busy=send.disabled=true;status.textContent='正在本機比對 13 份文件…'
  const full=replay?.full??((prev?prev.slice(-205)+'。追問：':'')+x)
  try{
  let m=2
