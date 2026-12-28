@@ -24,6 +24,13 @@ jobs:
           mkdir -p dist/assets
           for f in tokenizer.js documents.js app.js assistant.js sw.js; do node --check "$f"; cp "$f" dist/; done
           cp index.html LICENSE* dist/
+          python3 - <<'PY'
+          import base64, json, pathlib
+          icons = json.loads(pathlib.Path('brand.json').read_text())
+          pathlib.Path('dist/brand').mkdir(exist_ok=True)
+          for name in ['favicon.ico', 'site.webmanifest'] + [f'brand/cat-law-{n}.png' for n in (48, 180, 192, 512)]:
+              pathlib.Path('dist', name).write_bytes(base64.b64decode(icons[name], validate=True))
+          PY
           node --test worker.test.mjs
           # A release must never combine stale cached code and a new interface.
           ver="${GITHUB_SHA:0:12}"
