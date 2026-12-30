@@ -1,7 +1,8 @@
 ;(()=>{
+if(window.__LOCAL_PREVIEW_NO_AI__)return
 const el=n=>document.getElementById(n+'60'),a=el('ai'),t=el('thread'),q=el('q'),panel=el('docs'),send=el('send'),status=el('status'),right=el('right')
 let texts=[];let prev='',used=0,busy=false,ticket=0,turns=[],controller
-const title=k=>cases81[k]?"智慧局函釋 "+cases81[k].no+" "+D[k].t:({L:'著作權法',G:'智慧局指引',S:'智慧局函釋'}[k[0]]+D[k].t)
+const title=k=>D[k]?.docId?D[k].t:cases81[k]?"智慧局函釋 "+cases81[k].no+" "+D[k].t:({L:'著作權法',G:'智慧局指引',S:'智慧局函釋'}[k[0]]+D[k].t)
 function qaPack(q,ks,phase=5){
  let ids=ks.slice(0,3)
  if(phase===0)return {ids,body:{q,docs:ids.map(k=>(title(k)+' '+D[k].raw).slice(0,620))}}
@@ -66,11 +67,11 @@ function resetAI(){
  panel.innerHTML='<h2>點選回答中的引用編號</h2>這裡會同步顯示著作權法、指引或函釋。<p>可切換白話摘要，或另開官方網站查證。</p>'
 }
 function lookup(x,c='',m=2){
- const old={reading,query,topic,method,expanded,sources53,answerQuery56,answer56}
- try{reading=false;query=x;topic=0;method=m;expanded=true;sources53='LGS';answerQuery56=x;answer56=c;filter()
+ const old={reading,query,topic,method,expanded,sources53,answerQuery56,answer56,aiLookup85}
+ try{aiLookup85=true;reading=false;query=x;topic=0;method=m;expanded=true;sources53='LGS';answerQuery56=x;answer56=c;filter()
  const selected=Object.keys(cases81).find(k=>x.trim()===cases81[k].q[1]||new RegExp('(?:^|[^a-z0-9])'+cases81[k].no+'(?![a-z0-9])','i').test(x))
- return {ids:(selected?[...new Set([selected,...results])]:results).slice(0,3),ask:ask56}}
- finally{({reading,query,topic,method,expanded,sources53,answerQuery56,answer56}=old);filter()}
+ return {ids:(selected?[...new Set([selected,...results])]:results).filter(k=>!D[k]?.docId).slice(0,3),ask:ask56}}
+ finally{({reading,query,topic,method,expanded,sources53,answerQuery56,answer56,aiLookup85}=old);filter()}
 }
 a.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!busy&&b.hasAttribute('data-eg')){q.value=b.textContent;q.focus()}if(b.hasAttribute('data-ref'))display(+b.dataset.turn,+b.dataset.ref)}
 $('#help').onclick=()=>document.querySelector('dialog:not([id])').showModal();
@@ -119,7 +120,7 @@ function approve7(asked,body){
  },{once:true}))
 }
 window.askLaw7=k=>{
- if(busy)return
+ if(busy||D[k]?.docId)return
  resetAI();el('launch').click();lawKey=k;q.value='關於'+title(k)+'，';q.focus()
 }
 a.addEventListener('close',()=>{if(location.hash==='#/ai')history.replaceState(null,'',reading?'#/documents/'+(key||'L'):'#/search')})
