@@ -415,3 +415,24 @@ test('版本化建置隔離快取，安裝失敗保留舊版，成功後離線�
  }
  assert.equal(network,0);
 });
+
+test('舊版未回覆時切換服務，重試新快取並區分缺件與異版',async()=>{
+ const service=new EventTarget(),status={}
+ const start=app.indexOf(' const edition85='),end=app.indexOf(" addEventListener('offline',checkOffline85)",start)
+ assert.ok(start>0&&end>start)
+ const check=vm.runInNewContext(app.slice(start,end)+';checkOffline85',{navigator:{serviceWorker:service},offlineStatus85:status,MessageChannel,setTimeout,clearTimeout})
+ const worker=(complete,version=app.match(/const edition85='([^']+)'/)[1])=>({postMessage(type,[port]){port.postMessage({complete,version});port.close()}})
+ service.controller={postMessage(type,[port]){
+  service.controller=worker(true)
+  service.dispatchEvent(new Event('controllerchange'))
+  port.close()
+ }}
+ assert.equal(await check(),true)
+ assert.match(status.textContent,/已可離線/)
+ service.controller=worker(false)
+ assert.equal(await check(),false)
+ assert.match(status.textContent,/未完成/)
+ service.controller=worker(true,'other')
+ assert.equal(await check(),false)
+ assert.match(status.textContent,/版本已變更/)
+})

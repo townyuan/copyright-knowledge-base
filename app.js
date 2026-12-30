@@ -7786,30 +7786,39 @@ if('serviceWorker' in navigator){
  offlineStatus85.textContent='正在準備離線閱讀…'
  const edition85='copyright-085-local10'
  const retry85='本版離線快取未完成，請連網後重新載入'
- async function checkOffline85(){
+ async function checkOffline85(){return readWorkerStatus85(true)}
+ async function readWorkerStatus85(retry){
   const worker=navigator.serviceWorker.controller
   if(!worker){offlineStatus85.textContent=retry85;return false}
+  // 首次更新時舊版可能不支援狀態查詢。切換後只重試一次，忽略舊回覆。
   const channel=new MessageChannel()
+  let onChange
   let timer
   try{
    const state=await new Promise((resolve,reject)=>{
+    onChange=()=>resolve(null)
+    navigator.serviceWorker.addEventListener('controllerchange',onChange,{once:true})
     timer=setTimeout(()=>reject(Error('status timeout')),5000)
     channel.port1.onmessage=e=>resolve(e.data)
     worker.postMessage('offline-status85',[channel.port2])
    })
-   if(worker!==navigator.serviceWorker.controller)return false
+   if(!state||worker!==navigator.serviceWorker.controller)return retry?readWorkerStatus85(false):false
    if(state.version!==edition85){
     offlineStatus85.textContent='離線版本已變更，請重新載入以使用新版'
     return false
    }
    offlineStatus85.textContent=state.complete?'站內搜尋與閱讀已可離線使用，官方外部連結需要網路':retry85
    return state.complete
-  }catch{if(worker===navigator.serviceWorker.controller)offlineStatus85.textContent=retry85;return false}
-  finally{clearTimeout(timer);channel.port1.close()}
+  }catch{
+   if(retry&&navigator.serviceWorker.controller!==worker)return readWorkerStatus85(false)
+   if(worker===navigator.serviceWorker.controller)offlineStatus85.textContent=retry85
+   return false
+  }
+  finally{clearTimeout(timer);navigator.serviceWorker.removeEventListener("controllerchange",onChange);channel.port1.close()}
  }
  addEventListener('offline',checkOffline85)
  addEventListener('pageshow',()=>{if(navigator.serviceWorker.controller)checkOffline85()})
- // Explicit preview-only diagnostic. Use a fresh page so test queries never
+ // Explicit offline diagnostic. Use a fresh page so test queries never
  // replace an existing search. No requests, saved queries or external links.
  if(window.__LOCAL_PREVIEW_NO_AI__&&location.hash==='#/offline-check'){
   addEventListener('load',async()=>{
@@ -7830,7 +7839,7 @@ if('serviceWorker' in navigator){
      function finish(){clearTimeout(fail);navigator.serviceWorker.removeEventListener('controllerchange',finish);resolve()}
      navigator.serviceWorker.addEventListener('controllerchange',finish)
     })
-    if(!await checkOffline85())throw Error(offlineStatus85.textContent)
+    if(!await checkOffline85())throw Error(offlineStatus85.textContent.includes('版本已變更')?offlineStatus85.textContent:retry85)
     if(library84.length!==398||new Set(library84.map(v=>v.key)).size!==398)throw Error('導讀數量不符')
     const frame=document.createElement('iframe')
     frame.hidden=true
@@ -7864,7 +7873,7 @@ if('serviceWorker' in navigator){
      }
     }
     frame.remove()
-    if(!await checkOffline85())throw Error(offlineStatus85.textContent)
+    if(!await checkOffline85())throw Error(offlineStatus85.textContent.includes('版本已變更')?offlineStatus85.textContent:retry85)
     status.textContent=edition+' · 快取完整 · 站內搜尋 398/398 · 文件搜尋 398/398 · 導讀閱讀 398/398'
    }catch(err){status.textContent=edition+' · 檢查未通過 · '+err.message}
   },{once:true})
