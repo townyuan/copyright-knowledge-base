@@ -446,3 +446,55 @@ test('舊版未回覆時切換服務，重試新快取並區分缺件與異版',
  assert.equal(await check(),false)
  assert.match(status.textContent,/版本已變更/)
 })
+
+test('小測驗每題有唯一正解、解析及可離線閱讀的官方依據',()=>{
+ const script=fs.readFileSync('quiz85.js','utf8');
+ const sets=vm.runInNewContext(script.split('\n;(()=>')[0]+'\nquizSets85');
+ assert.deepEqual(Array.from(sets,s=>s.items.length),[30,30]);
+ const seen=new Set();
+ for(const {items} of sets)for(const {question,options,answer,why,refs} of items){
+  assert.ok(question&&!seen.has(question),question);
+  seen.add(question);
+  assert.equal(options.length,3);
+  assert.equal(new Set(options).size,3);
+  assert.ok(Number.isInteger(answer)&&options[answer]&&why&&refs.length,question);
+  for(const k of refs){
+   assert.ok(site.by84[k]?.source&&site.D[k]?.raw&&k!=='X3',k);
+   assert.ok(['law.moj.gov.tw','www.tipo.gov.tw'].includes(new URL(site.D[k].u).hostname));
+  }
+ }
+});
+
+test('兩組各 30 題，同輪抽五題不重複，保留題庫與原始分數',()=>{
+ const source=fs.readFileSync('quiz85.js','utf8').split('\n;(()=>')[0]
+ const {sets,draw,score,retry}=vm.runInNewContext(source+'\n;({sets:quizSets85,draw:quizRound85,score:quizScore85,retry:quizRetry85})')
+ for(const {items:bank} of sets){
+  const snapshot=JSON.stringify(bank)
+  const seen=new Set()
+  for(let i=0;i<bank.length;i++){
+   const round=draw(bank,()=>(i+.5)/bank.length)
+   assert.equal(round.items[0],bank[i])
+   seen.add(round.items[0])
+   assert.equal(round.items.length,5)
+   assert.equal(new Set(round.items).size,5)
+   assert.ok(round.items.every(q=>bank.includes(q)))
+   assert.equal(score(round),0)
+   for(const [j,q] of round.items.entries()){
+    round.picks.push(q.answer)
+    assert.equal(score(round),20*(j+1))
+   }
+   round.picks[1]=(round.picks[1]+1)%3
+   round.picks[4]=(round.picks[4]+2)%3
+   const review=retry(round)
+   assert.deepEqual([...review.items],[round.items[1],round.items[4]])
+   review.picks.push(review.items[0].answer,round.picks[4])
+   const last=retry(review)
+   assert.equal(last.original,round)
+   assert.equal(last.items.length,1)
+   last.picks.push(last.items[0].answer)
+   for(const state of [round,review,last])assert.equal(score(state),60)
+  }
+  assert.equal(seen.size,30)
+  assert.equal(JSON.stringify(bank),snapshot)
+ }
+})

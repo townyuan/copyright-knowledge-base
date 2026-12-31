@@ -38,14 +38,14 @@
   <div><h2 id="aboutHeading85" tabindex="-1">AI 時代的著作權問題，<br>從理解法規開始。</h2>
   <p>用白話理解法律，從原文確認依據。</p>
   <div class="cta85"><button data-about="qa">開始查問題　→</button><button data-about="catalog85">瀏覽法源清單</button></div></div>
-  ${art('478 89 546 382','heroArt85')}
+  <span class="heroArt85" aria-hidden="true"></span>
  </div></div>
  <div class="bounds85 facts85">${[['stack',catalog85.length,'項官方來源'],['file',library84.length,'筆導讀'],['grid',Object.keys(groups85).length,'大分類']].map(([k,n,label])=>`<div>${icon(k)}<strong>${n}</strong>${label}</div>`).join('')}</div>
  <div class="walk85"><div class="bounds85"><h3>這個工具能做什麼？</h3>
  <div class="steps85">${steps.map(([name,desc,id,box])=>`<button data-about="${id}">${art(box)}<strong>${name}</strong><span>${desc}</span></button>`).join('')}</div></div></div>
- <div class="bounds85 coach85">${art('32 1008 248 196')}<div><h3>橘貓小助教，陪你讀懂法規</h3>
+ <div class="bounds85 coach85"><img class="tutorArt85" src="assistant-tutor-085.png" alt="" width="512" height="512"><div><div class="coachTitle85"><h3>橘貓小助教，陪你讀懂法規</h3><button data-about="quiz85">著作權小測驗　→</button></div>
  <div class="tips85">${tips.map(([k,name],i)=>`<button data-tip85="${i}" data-reader84="L48" aria-label="以館藏利用示範${name}">${icon(k)}${name}</button>`).join('')}</div></div></div>
- <div class="bounds85 notes85">${notes.map(([k,name,desc])=>`<details><summary>${icon(k)}${name}</summary><p>${desc}</p></details>`).join('')}</div>
+ <div class="bounds85 notes85">${notes.map(([k,name,desc])=>`<div><h3>${icon(k)}${name}</h3><p>${desc}</p></div>`).join('')}</div>
  <div class="end85"><button data-about="qa">開始使用知識庫　→</button></div>`
  let position=0
  function sync(){
@@ -107,7 +107,7 @@
  }
  #aboutPage85{overflow:auto;min-height:0;flex:1;color:#102f50;background:#f8fbff;scrollbar-gutter:stable;line-height:1.5;--orange:#c94b05}
  #aboutPage85 button{color:inherit;cursor:pointer;line-height:1.45;transition:background-color .15s,box-shadow .15s}
- #aboutPage85 :is(button,summary):focus-visible{outline:3px solid #256db0;outline-offset:-3px}
+ #aboutPage85 button:focus-visible{outline:3px solid #256db0;outline-offset:-3px}
  #aboutPage85 .bounds85{width:92%;margin-inline:auto}
  @media(min-width:831px){
   #aboutPage85 .bounds85{width:var(--desktopWidth85)}
@@ -120,7 +120,7 @@
  .hero85>div{position:relative;z-index:1}
  #aboutHeading85{font-size:clamp(24px,4.2vw,62px);letter-spacing:-.035em;margin:0;line-height:1.29;font-weight:850;color:#0a294b;outline:none}
  .hero85 p{margin:1em 0;color:#294b69;font-size:clamp(15px,1.98vw,23px)}
- #aboutPage85 .heroArt85{width:108%;margin-left:-8%;clip-path:polygon(0 53%,15% 53%,15% 40%,23% 34%,23% 0,100% 0,100% 100%,0 100%);mask-image:radial-gradient(ellipse 70% 68% at 51% 52%,black 70%,transparent)}
+ #aboutPage85 .heroArt85{display:block;width:106%;margin-left:-6%;aspect-ratio:2/1;background:var(--cat) center/contain no-repeat}
  .cta85{display:flex;gap:12px}
  #aboutPage85 :is(.cta85,.end85) button{padding:12px clamp(12px,2vw,28px);font-size:clamp(16px,1.85vw,21px);background:white;border:1px solid;color:#173f66;border-radius:12px;font-weight:700;white-space:nowrap}
  #aboutPage85 .cta85 button:first-child:not(:hover){background:#39658b;color:white;border-color:#39658b}
@@ -138,20 +138,27 @@
  #aboutPage85 .steps85 .art85{height:clamp(72px,10vw,114px);max-width:100%;mask-image:radial-gradient(ellipse 69% 68%,black 74%,transparent)}
  .steps85 strong{font-size:1.55em;font-weight:800}
  .coach85{display:grid;grid-template-columns:27% 73%;align-items:center;background:linear-gradient(110deg,#e0f0ff,#cfe6fa);border-radius:23px;margin-top:30px;padding:16px 0}
- .coach85>.art85{width:92%;max-width:274px;margin:auto;mask-image:radial-gradient(ellipse 72% 70%,black 75%,transparent)}
+ .coach85>.tutorArt85{display:block;width:76%;max-width:206px;height:auto;margin:auto}
  .coach85>div{padding:0 4%;border-left:1px solid #91b8d7}
- #aboutPage85 .coach85 h3{font-size:clamp(19px,2.85vw,34px);text-align:left;margin-bottom:14px}
+ .coachTitle85{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+ #aboutPage85 .coach85 h3{font-size:clamp(19px,2.55vw,32px);text-align:left;margin:0}
+ #aboutPage85 .coachTitle85 button{background:#39658b;color:white;font-size:clamp(15px,1.45vw,18px);font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px}
+ #aboutPage85 .coachTitle85 button:hover{background:#254f77}
  .tips85{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
  #aboutPage85 .tips85 button{border:1px solid #d4e6f5;background:white;border-radius:12px;padding:12px 0;font-size:clamp(14px,1.65vw,19px);font-weight:650;box-shadow:0 3px 7px #624d3714}
  .tips85 .line85{display:block;margin:0 auto 7px}
- .notes85{margin-block:26px;background:white;border:1px solid #bfd4e7;border-radius:14px;overflow:hidden}
- .notes85 details+details{border-top:1px solid #d0dfed}
- .notes85 summary{list-style:none;display:flex;gap:14px;align-items:center;padding:15px 24px;cursor:pointer;font-size:18px;font-weight:650}
- .notes85 summary::-webkit-details-marker{display:none}
- .notes85 summary:after{content:'';margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
- .notes85 details[open] summary:after{transform:rotate(225deg)}
- .notes85 summary:hover{background:#eff6fd}
- .notes85 p{margin:0;padding:0 5% 20px 65px;line-height:1.85;color:#344f68}
+ .notes85{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:30px;background:white;border:1px solid #d3e4f3;border-radius:18px;padding-block:28px}
+ .notes85>div{padding-inline:clamp(20px,2.2vw,32px)}
+ .notes85>div+div{border-left:1px solid #d3e4f3}
+ #aboutPage85 .notes85 h3{display:flex;align-items:center;gap:10px;text-align:left;font-size:clamp(18px,1.7vw,21px);line-height:1.4;margin:0 0 12px}
+ .notes85 .line85{flex:none;width:1.35em;height:1.35em;stroke:#39658b}
+ .notes85 p{margin:0;line-height:1.85;color:#344f68;font-size:16px;text-wrap:pretty}
+ @media(max-width:900px){
+  .notes85{grid-template-columns:1fr;padding:0 clamp(16px,4vw,32px);margin-block:20px}
+  .notes85>div{padding:20px 0}
+  .notes85>div+div{border-left:0;border-top:1px solid #d3e4f3}
+  #aboutPage85 .notes85 h3{margin-bottom:8px}
+ }
  .end85{background:#143b60;text-align:center;padding:24px 0 calc(24px + env(safe-area-inset-bottom))}
  @media(max-width:830px){
   #aboutPage85{scrollbar-gutter:auto}
@@ -166,7 +173,7 @@
   .hero85>div{padding:0;position:static}
   #aboutHeading85{font-size:clamp(26px,7.8vw,40px)}
   .hero85 p{font-size:clamp(14px,4.3vw,18px);margin:12px 0 0}
-  #aboutPage85 .heroArt85{width:min(100%,370px);margin:0}
+  #aboutPage85 .heroArt85{width:min(100%,420px);margin:14px 0 8px}
   .cta85{position:absolute;bottom:3px;left:0;right:0;justify-content:center;gap:8px}
   #aboutPage85 .cta85 button{padding-inline:clamp(9px,3.4vw,18px);min-height:44px}
   .intro85{padding:23px 0 54px}
@@ -181,16 +188,14 @@
   .steps85 strong{align-self:end;font-size:1.3em}
   .steps85 span{align-self:start}
   .coach85{display:block;margin-top:20px}
-  .coach85>.art85{width:min(65%,250px);margin:auto}
+  .coach85>.tutorArt85{width:min(44%,160px)}
   .coach85>div{border:0}
   #aboutPage85 .coach85 h3{text-align:center;font-size:clamp(18px,5vw,23px);margin:10px 0}
+  .coachTitle85{flex-direction:column;gap:0}
   .tips85{grid-template-columns:repeat(2,1fr);gap:8px}
   #aboutPage85 .tips85 button{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;padding:10px 0}
   .tips85 button:first-child{grid-column:1/-1}
   .tips85 .line85{margin:0}
-  .notes85{margin-block:18px}
-  .notes85 summary{font-size:16px;padding:14px;gap:9px}
-  .notes85 p{padding:0 15px 15px}
  }
  `
  document.head.append(style)
