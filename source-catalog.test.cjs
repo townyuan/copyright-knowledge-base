@@ -368,7 +368,9 @@ test('版本化建置隔離快取，安裝失敗保留舊版，成功後離線�
  const versioned=s=>names.reduce((text,n)=>text.replaceAll(n+'.js',n+'.js?v='+ver),s.replaceAll(tag,next));
  const page=versioned(fs.readFileSync('index.html','utf8'));
  const stores=new Map([[old,new Map([['index.html','old']])],['other',new Map()]]),handlers={};
- let broken=true,waiting=true,network=0;
+ assert.ok(!workflow.includes('./sw.js?v='));
+ assert.ok(app.includes("register('./sw.js',{updateViaCache:'none'})"));
+ let broken=true,stale=false,waiting=true,network=0;
  const caches={
   async keys(){return [...stores.keys()]},
   async delete(k){return stores.delete(k)},
@@ -383,15 +385,17 @@ test('版本化建置隔離快取，安裝失敗保留舊版，成功後離線�
       assert.equal(r.cache,'reload');
       const path=r.url.slice(scope.length);
       if(broken&&path.startsWith('regulations85.js'))throw Error('interrupted');
-      batch.set(path,path===''||path==='index.html'?page:path);
+      batch.set(path,path===''||path==='index.html'?new Response(stale?'old':page):path);
      }
      for(const entry of batch)store.set(...entry);
     },
-    async match(r){return store.get(r.url.split('#')[0].slice(scope.length))}
+    async match(r){const hit=store.get(r.url.split('#')[0].slice(scope.length));return hit instanceof Response?hit.clone():hit}
    };
   }
  };
- const self={registration:{scope},navigator:{onLine:true},clients:{claim(){}},skipWaiting(){waiting=false},addEventListener:(n,h)=>handlers[n]=h};
+ const moved=[];
+ const windows=[scope,scope+'index.html',scope+'#/documents/L11',scope+'api/admin',scope+'?q=test'].map(url=>({url,async navigate(to){moved.push(to)}}));
+ const self={registration:{scope},navigator:{onLine:true},clients:{claim(){},async matchAll(){return windows}},skipWaiting(){waiting=false},addEventListener:(n,h)=>handlers[n]=h};
  vm.runInNewContext(versioned(sw),{self,caches,URL,Request,fetch(){network++;throw Error('network')}});
  function send(event,file=''){
   let pending;
@@ -401,12 +405,18 @@ test('版本化建置隔離快取，安裝失敗保留舊版，成功後離線�
  }
  await assert.rejects(send('install'),/interrupted/);
  assert.ok(waiting&&stores.get(old).get('index.html')==='old'&&!stores.get(next).size);
- broken=false;
+ broken=false;stale=true;
+ await assert.rejects(send('install'),/Inconsistent release/);
+ assert.ok(waiting&&stores.has(old)&&!moved.length);
+ stale=false;
  await send('install');
  assert.ok(!waiting&&stores.has(old));
  await send('activate');
  assert.ok(!stores.has(old)&&stores.has('other'));
- for(const path of ['#/search','#/sources','index.html#/documents/L68'])assert.equal(await send('fetch',path),page);
+ assert.deepEqual(moved,[scope,scope+'index.html']);
+ await send('activate');
+ assert.equal(moved.length,2);
+ for(const path of ['#/search','#/sources','index.html#/documents/L68'])assert.equal(await (await send('fetch',path)).clone().text(),page);
  for(const name of names){
   const file=name+'.js?v='+ver;
   assert.ok(page.includes(file));

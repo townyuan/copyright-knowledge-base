@@ -7786,7 +7786,7 @@ $('#nav14').append(offlineStatus85)
 offlineStatus85.textContent='此瀏覽器無法使用離線快取'
 if('serviceWorker' in navigator){
  offlineStatus85.textContent='正在準備離線閱讀…'
- const edition85='copyright-085-local15'
+ const edition85='copyright-085-local16'
  const retry85='本版離線快取未完成，請連網後重新載入'
  async function checkOffline85(){return readWorkerStatus85(true)}
  async function readWorkerStatus85(retry){
@@ -7897,7 +7897,15 @@ if('serviceWorker' in navigator){
     if(worker.state==='activated')checkOffline85()
    })
   }
+  // 連線恢復、從上一頁快取返回及再次開站時都確認更新，離線失敗仍使用現有版本。
+  function refresh85(){
+   if(navigator.onLine&&registration.active&&!registration.installing&&!registration.waiting)
+    registration.update().catch(()=>{})
+  }
+  addEventListener('online',refresh85)
+  addEventListener('pageshow',event=>{if(event.persisted)refresh85()})
   registration.addEventListener('updatefound',track)
+  refresh85()
   if(registration.installing)track()
   else navigator.serviceWorker.ready.then(checkOffline85)
  }).catch(checkOffline85)
