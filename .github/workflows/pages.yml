@@ -22,8 +22,8 @@ jobs:
         run: |
           set -eu
           mkdir -p dist/assets
-          for f in tokenizer.js documents.js sources85.js regulations85.js app.js catalog85.js assistant.js sw.js; do node --check "$f"; cp "$f" dist/; done
-          cp index.html logo-transparent-085.png assistant-tutor-085.png LICENSE* dist/
+          for f in tokenizer.js documents.js sources85.js regulations85.js app.js catalog85.js about85.js assistant.js sw.js; do node --check "$f"; cp "$f" dist/; done
+          cp index.html logo-transparent-085.png assistant-tutor-085.png about-art85.png LICENSE* dist/
           python3 - <<'PY'
           import base64, json, pathlib
           icons = json.loads(pathlib.Path('brand.json').read_text())
@@ -34,11 +34,11 @@ jobs:
           node --test worker.test.mjs
           # A release must never combine stale cached code and a new interface.
           ver="${GITHUB_SHA:0:12}"
-          for name in app assistant tokenizer documents sources85 regulations85 catalog85; do
+          for name in app assistant tokenizer documents sources85 regulations85 catalog85 about85; do
             sed -i "s|${name}\.js|${name}.js?v=$ver|g" dist/index.html dist/sw.js
           done
           sed -i "s|./sw.js|./sw.js?v=$ver|g" dist/app.js
-          sed -i "s|copyright-085-local10|copyright-$ver|g" dist/sw.js dist/app.js
+          sed -i "s|copyright-085-local15|copyright-$ver|g" dist/sw.js dist/app.js
           grep -Fq "copyright-$ver" dist/sw.js
           grep -Fq "copyright-$ver" dist/app.js
           node --check dist/sw.js

@@ -24,7 +24,8 @@
  .sources85>main{display:none}
  .sources85 :is(#qa,#read).on{border-color:transparent;color:inherit}
  #sourcesPage85{overflow:auto;flex:1;min-height:0;color:var(--ink);scrollbar-gutter:stable}
- .wrap85{width:min(1120px,92%);margin:auto;padding:32px 0 64px}
+ .wrap85{width:92%;margin:auto;padding:32px 0 64px}
+ @media(min-width:831px){#sourcesPage85{scrollbar-gutter:stable both-edges}#sourcesPage85 .wrap85{width:var(--desktopWidth85)}}
  .heading85,.status85,#catalogFilters85,.actions85,.meta85{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .heading85,.status85{justify-content:space-between}
  #catalogTitle85{font-size:28px;margin:0;letter-spacing:.04em;outline:none}

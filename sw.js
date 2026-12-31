@@ -1,6 +1,6 @@
 // Only public static resources. Never store API responses, queries or conversations.
-const version='copyright-085-local10';
-const shell=['./','./index.html','./app.js','./assistant.js','./tokenizer.js','./documents.js','./sources85.js','./regulations85.js','./catalog85.js','./logo-transparent-085.png','./assistant-tutor-085.png','./assets/ort.js',
+const version='copyright-085-local15';
+const shell=['./','./index.html','./app.js','./assistant.js','./tokenizer.js','./documents.js','./sources85.js','./regulations85.js','./catalog85.js','./about85.js','./about-art85.png','./logo-transparent-085.png','./assistant-tutor-085.png','./assets/ort.js',
  './site.webmanifest','./favicon.ico',...['48','180','192','512'].map(n=>'./brand/cat-law-'+n+'.png')];
 // Versioned builds read one installed edition until the next install succeeds.
 const released=shell.some(file=>file.startsWith('./app'+'.js?v='));

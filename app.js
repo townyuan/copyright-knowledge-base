@@ -6876,7 +6876,9 @@ document.addEventListener('click',e=>{
  if(btn.hasAttribute('data-reader84')){
   const pos=Math.max(0,library84.findIndex(v=>v.key===(btn.dataset.reader84||key)))
   const modal=$('#reader84')
-  modal.querySelector('iframe').srcdoc=readerHTML84.replace('TOTAL85',String(library84.length)).replace('SEED84',String(pos)).replace('DATASET',()=>JSON.stringify(library84).replaceAll('<','\\u003c'))
+  const width85=getComputedStyle(document.documentElement).getPropertyValue('--desktopWidth85')
+  const layout85='<style>@media(min-width:831px){body:not(.mobile) #app{max-width:none}body:not(.mobile) #app>header{padding-inline:calc((100% - '+width85+')/2)}body:not(.mobile) #app>main{margin-inline:calc((100% - '+width85+')/2)}}</style>'
+  modal.querySelector('iframe').srcdoc=readerHTML84.replace('</style>','</style>'+layout85).replace('TOTAL85',String(library84.length)).replace('SEED84',String(pos)).replace('DATASET',()=>JSON.stringify(library84).replaceAll('<','\\u003c'))
   modal.showModal()
  }
 })
@@ -7769,7 +7771,7 @@ function linkHome(){
 linkHome()
 function navigate7(){
  const parts=location.hash.split('/')
- if(parts[0]!='#'||location.hash==='#/sources')return
+ if(parts[0]!='#'||['#/sources','#/about','#/'].includes(location.hash))return
  if(parts[1]==='ai'){$('#launch60').click();return}
  if($('#ai60').open)$('#ai60').close()
  if(parts[1]==='documents')openLaw7(Object.hasOwn(D,parts[2])?parts[2]:'L')
@@ -7784,7 +7786,7 @@ $('#nav14').append(offlineStatus85)
 offlineStatus85.textContent='此瀏覽器無法使用離線快取'
 if('serviceWorker' in navigator){
  offlineStatus85.textContent='正在準備離線閱讀…'
- const edition85='copyright-085-local10'
+ const edition85='copyright-085-local15'
  const retry85='本版離線快取未完成，請連網後重新載入'
  async function checkOffline85(){return readWorkerStatus85(true)}
  async function readWorkerStatus85(retry){
@@ -7821,6 +7823,12 @@ if('serviceWorker' in navigator){
  // Explicit offline diagnostic. Use a fresh page so test queries never
  // replace an existing search. No requests, saved queries or external links.
  if(window.__LOCAL_PREVIEW_NO_AI__&&location.hash==='#/offline-check'){
+  // 自測會改寫查詢和閱讀狀態，離開時重新載入目的頁。
+  addEventListener('hashchange',e=>{
+   if(location.hash==='#/offline-check')return
+   e.stopImmediatePropagation()
+   location.reload()
+  },true)
   addEventListener('load',async()=>{
    const panel=document.createElement('dialog')
    const status=document.createElement('p')
