@@ -118,39 +118,39 @@
  .intro85{background:linear-gradient(115deg,#edf7ff,#d9edff);padding:clamp(22px,3vw,42px) 0 78px}
  .hero85{display:grid;grid-template-columns:50% 50%;align-items:center}
  .hero85>div{position:relative;z-index:1}
- #aboutHeading85{font-size:clamp(24px,4.2vw,62px);letter-spacing:-.035em;margin:0;line-height:1.29;font-weight:850;color:#0a294b;outline:none}
- .hero85 p{margin:1em 0;color:#294b69;font-size:clamp(15px,1.98vw,23px)}
- #aboutPage85 .heroArt85{display:block;width:106%;margin-left:-6%;aspect-ratio:2/1;background:var(--cat) center/contain no-repeat}
+ #aboutHeading85{font-size:clamp(28px,3vw,36px);letter-spacing:-.035em;margin:0;line-height:1.29;font-weight:850;color:#0a294b;outline:none}
+ .hero85 p{margin:1em 0;color:#294b69;font-size:clamp(15px,1.4vw,18px)}
+ #aboutPage85 .heroArt85{display:block;width:86%;aspect-ratio:2/1;background:var(--cat) center/contain no-repeat}
  .cta85{display:flex;gap:12px}
- #aboutPage85 :is(.cta85,.end85) button{padding:12px clamp(12px,2vw,28px);font-size:clamp(16px,1.85vw,21px);background:white;border:1px solid;color:#173f66;border-radius:12px;font-weight:700;white-space:nowrap}
+ #aboutPage85 :is(.cta85,.end85) button{padding:12px clamp(12px,2vw,28px);font-size:clamp(16px,1.3vw,17px);background:white;border:1px solid;color:#173f66;border-radius:12px;font-weight:700;white-space:nowrap}
  #aboutPage85 .cta85 button:first-child:not(:hover){background:#39658b;color:white;border-color:#39658b}
  #aboutPage85 :is(.cta85,.end85) button:hover{background:#315c82;color:white;border-color:#315c82}
  #aboutPage85 .facts85{position:relative;background:white;border:1px solid #d3e4f3;border-radius:20px;box-shadow:0 5px 18px #1c649716;display:grid;grid-template-columns:repeat(3,1fr);margin-top:-54px;padding:25px 0}
- .facts85 div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(16px,1.96vw,22px);font-weight:700}
+ .facts85 div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(16px,1.4vw,18px);font-weight:700}
  .facts85 div+div{border-left:1px solid #bdd1e4}
  .facts85 .line85{width:2.25em;height:2.25em;stroke-width:1.4}
- .facts85 strong{color:#bf510d;font-size:clamp(32px,4.4vw,52px);line-height:1.1;font-variant-numeric:tabular-nums}
- #aboutPage85 h3{font-size:clamp(23px,3.2vw,38px);line-height:1.35;color:#0c2c4d;font-weight:800;margin:0 0 24px;text-align:center}
+ .facts85 strong{color:#bf510d;font-size:clamp(28px,3vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
+ #aboutPage85 h3{font-size:clamp(22px,2vw,24px);line-height:1.35;color:#0c2c4d;font-weight:800;margin:0 0 24px;text-align:center}
  .walk85{padding-top:clamp(28px,4vw,48px)}
  .steps85{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,24px)}
- #aboutPage85 .steps85 button{background:white;display:grid;justify-items:center;gap:6px;padding:20px 6px 24px;border-radius:18px;border:1px solid #d6e6f3;box-shadow:0 4px 16px #1c649711;font-size:clamp(14px,1.75vw,21px)}
+ #aboutPage85 .steps85 button{background:white;display:grid;justify-items:center;gap:6px;padding:20px 6px 24px;border-radius:18px;border:1px solid #d6e6f3;box-shadow:0 4px 16px #1c649711;font-size:clamp(15px,1.3vw,16px)}
  #aboutPage85 .steps85 button:hover,#aboutPage85 .tips85 button:hover{border-color:#4077a1;box-shadow:0 4px 14px #245b8926}
- #aboutPage85 .steps85 .art85{height:clamp(72px,10vw,114px);max-width:100%;mask-image:radial-gradient(ellipse 69% 68%,black 74%,transparent)}
- .steps85 strong{font-size:1.55em;font-weight:800}
+ #aboutPage85 .steps85 .art85{height:clamp(60px,8vw,88px);max-width:100%;mask-image:radial-gradient(ellipse 69% 68%,black 74%,transparent)}
+ .steps85 strong{font-size:20px;font-weight:800}
  .coach85{display:grid;grid-template-columns:27% 73%;align-items:center;background:linear-gradient(110deg,#e0f0ff,#cfe6fa);border-radius:23px;margin-top:30px;padding:16px 0}
- .coach85>.tutorArt85{display:block;width:76%;max-width:206px;height:auto;margin:auto}
+ .coach85>.tutorArt85{display:block;width:62%;max-width:166px;height:auto;margin:auto}
  .coach85>div{padding:0 4%;border-left:1px solid #91b8d7}
  .coachTitle85{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
- #aboutPage85 .coach85 h3{font-size:clamp(19px,2.55vw,32px);text-align:left;margin:0}
- #aboutPage85 .coachTitle85 button{background:#39658b;color:white;font-size:clamp(15px,1.45vw,18px);font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px}
+ #aboutPage85 .coach85 h3{font-size:clamp(19px,1.7vw,22px);text-align:left;margin:0}
+ #aboutPage85 .coachTitle85 button{background:#39658b;color:white;font-size:16px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px}
  #aboutPage85 .coachTitle85 button:hover{background:#254f77}
  .tips85{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
- #aboutPage85 .tips85 button{border:1px solid #d4e6f5;background:white;border-radius:12px;padding:12px 0;font-size:clamp(14px,1.65vw,19px);font-weight:650;box-shadow:0 3px 7px #624d3714}
+ #aboutPage85 .tips85 button{border:1px solid #d4e6f5;background:white;border-radius:12px;padding:12px 0;font-size:clamp(14px,1.3vw,16px);font-weight:650;box-shadow:0 3px 7px #624d3714}
  .tips85 .line85{display:block;margin:0 auto 7px}
  .notes85{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:30px;background:white;border:1px solid #d3e4f3;border-radius:18px;padding-block:28px}
  .notes85>div{padding-inline:clamp(20px,2.2vw,32px)}
  .notes85>div+div{border-left:1px solid #d3e4f3}
- #aboutPage85 .notes85 h3{display:flex;align-items:center;gap:10px;text-align:left;font-size:clamp(18px,1.7vw,21px);line-height:1.4;margin:0 0 12px}
+ #aboutPage85 .notes85 h3{display:flex;align-items:center;gap:10px;text-align:left;font-size:18px;line-height:1.4;margin:0 0 12px}
  .notes85 .line85{flex:none;width:1.35em;height:1.35em;stroke:#39658b}
  .notes85 p{margin:0;line-height:1.85;color:#344f68;font-size:16px;text-wrap:pretty}
  @media(max-width:900px){
@@ -171,9 +171,9 @@
   #aboutPage85 .bounds85{width:92%}
   .hero85{display:flex;flex-direction:column;position:relative;text-align:center;padding-bottom:61px}
   .hero85>div{padding:0;position:static}
-  #aboutHeading85{font-size:clamp(26px,7.8vw,40px)}
-  .hero85 p{font-size:clamp(14px,4.3vw,18px);margin:12px 0 0}
-  #aboutPage85 .heroArt85{width:min(100%,420px);margin:14px 0 8px}
+  #aboutHeading85{font-size:clamp(26px,7.4vw,30px)}
+  .hero85 p{font-size:clamp(14px,4.3vw,16px);margin:12px 0 0}
+  #aboutPage85 .heroArt85{width:min(84%,350px);margin:14px 0 8px}
   .cta85{position:absolute;bottom:3px;left:0;right:0;justify-content:center;gap:8px}
   #aboutPage85 .cta85 button{padding-inline:clamp(9px,3.4vw,18px);min-height:44px}
   .intro85{padding:23px 0 54px}
@@ -181,16 +181,16 @@
   .facts85 div{flex-direction:column;gap:3px;font-size:clamp(13px,3.6vw,16px)}
   .facts85 .line85{display:none}
   .facts85 strong{font-size:28px}
-  #aboutPage85 h3{font-size:clamp(20px,5.8vw,26px);margin-bottom:16px}
+  #aboutPage85 h3{font-size:clamp(20px,5.5vw,22px);margin-bottom:16px}
   .steps85{grid-template-columns:1fr;gap:10px}
-  #aboutPage85 .steps85 button{grid-template-columns:30% 70%;justify-items:start;align-items:center;gap:0;text-align:left;font-size:clamp(14px,3.8vw,18px);padding:12px 0}
-  #aboutPage85 .steps85 .art85{grid-row:span 2;width:80%;justify-self:center;height:auto;max-height:80px}
-  .steps85 strong{align-self:end;font-size:1.3em}
+  #aboutPage85 .steps85 button{grid-template-columns:30% 70%;justify-items:start;align-items:center;gap:0;text-align:left;font-size:clamp(14px,3.8vw,16px);padding:12px 0}
+  #aboutPage85 .steps85 .art85{grid-row:span 2;width:66%;justify-self:center;height:auto;max-height:66px}
+  .steps85 strong{align-self:end;font-size:1.25em}
   .steps85 span{align-self:start}
   .coach85{display:block;margin-top:20px}
-  .coach85>.tutorArt85{width:min(44%,160px)}
+  .coach85>.tutorArt85{width:min(36%,132px)}
   .coach85>div{border:0}
-  #aboutPage85 .coach85 h3{text-align:center;font-size:clamp(18px,5vw,23px);margin:10px 0}
+  #aboutPage85 .coach85 h3{text-align:center;font-size:clamp(18px,5vw,20px);margin:10px 0}
   .coachTitle85{flex-direction:column;gap:0}
   .tips85{grid-template-columns:repeat(2,1fr);gap:8px}
   #aboutPage85 .tips85 button{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;padding:10px 0}

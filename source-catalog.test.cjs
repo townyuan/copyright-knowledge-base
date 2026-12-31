@@ -465,6 +465,37 @@ test('小測驗每題有唯一正解、解析及可離線閱讀的官方依據',
  }
 });
 
+test('換題只替換未作答的當前題，同輪不重複，不影響計分和錯題練習',()=>{
+ const source=fs.readFileSync('quiz85.js','utf8').split('\n;(()=>')[0]
+ const {sets,draw,swap,score,retry}=vm.runInNewContext(source+'\n;({sets:quizSets85,draw:quizRound85,swap:quizSwap85,score:quizScore85,retry:quizRetry85})')
+ for(const {items:bank} of sets){
+  const round=draw(bank),seen=new Set(round.items)
+  for(let i=0;i<5;i++){
+   const before=[...round.items]
+   for(let n=0;n<5;n++){
+    assert.equal(swap(round),true)
+    const current=round.items[i]
+    assert.ok(bank.includes(current)&&!seen.has(current))
+    seen.add(current)
+    assert.equal(round.index,i)
+    assert.equal(score(round),20*i)
+    assert.deepEqual([...round.items],before.map((q,j)=>i===j?current:q))
+   }
+   if(i===4)assert.equal(swap(round),false)
+   round.picks.push((round.items[i].answer+(i===4?1:0))%3)
+   assert.equal(swap(round),false)
+   round.index++
+  }
+  assert.equal(seen.size,30)
+  assert.equal(score(round),80)
+  assert.equal(swap(round),false)
+  const review=retry(round)
+  assert.equal(swap(review),false)
+  assert.deepEqual([...review.items],[round.items[4]])
+  assert.equal(draw(bank).reserve.length,25)
+ }
+})
+
 test('兩組各 30 題，同輪抽五題不重複，保留題庫與原始分數',()=>{
  const source=fs.readFileSync('quiz85.js','utf8').split('\n;(()=>')[0]
  const {sets,draw,score,retry}=vm.runInNewContext(source+'\n;({sets:quizSets85,draw:quizRound85,score:quizScore85,retry:quizRetry85})')
