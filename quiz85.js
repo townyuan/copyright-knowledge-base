@@ -370,7 +370,7 @@ function quizScore85(state){
     <div class="quizCat" aria-hidden="true"></div>
    </aside>
   </div>
-  <p class="quizNote">題目為虛構情境，解析由編輯依臺灣法規與智慧局函釋整理，僅供學習參考。</p>
+  <p class="quizNote">題目皆為虛構情境，解析由編輯依臺灣法規與智慧局函釋整理，僅供學習參考。</p>
  </div>`
  const card=page.querySelector('.quizCard')
  // 切換主題保留本頁進度。錯題練習不改原卷的得分和印章。
